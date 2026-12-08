@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* 60% Dominan: Putih Bersih & Soft Ice */
+  --bg-canvas: #f4f9fd;
+  /* 30% Biru Muda & 10% Hijau (Subtle Aura — Tenang & Tidak Bikin Pusing) */
+  --bg-mesh-1: rgba(56, 189, 248, 0.16);
+  --bg-mesh-2: rgba(16, 185, 129, 0.12);
+  --bg-mesh-3: rgba(56, 189, 248, 0.08);
+  /* Transparent Specular Glass */
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-border: rgba(148, 163, 184, 0.32);
+  --glass-shadow:
+    0 12px 32px -10px rgba(10, 22, 40, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  /* Balanced Frosted Glass */
+  --frosted-bg: rgba(255, 255, 255, 0.90);
+  --frosted-border: rgba(148, 163, 184, 0.36);
+  --frosted-shadow:
+    0 16px 36px -12px rgba(10, 22, 40, 0.10),
+    inset 0 1px 1px rgba(255, 255, 255, 0.98);
+  --text-primary: #0a1628;
+  --text-secondary: #475569;
+}
+
+.dark {
+  --bg-canvas: #071120;
+  --bg-mesh-1: rgba(56, 189, 248, 0.14);
+  --bg-mesh-2: rgba(16, 185, 129, 0.10);
+  --bg-mesh-3: rgba(56, 189, 248, 0.06);
+  --glass-bg: rgba(12, 26, 48, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow:
+    0 16px 40px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  --frosted-bg: rgba(10, 22, 40, 0.78);
+  --frosted-border: rgba(255, 255, 255, 0.16);
+  --frosted-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.70),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+.liquid-mesh-bg {
+  background-color: var(--bg-canvas);
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(circle at 12% 14%, var(--bg-mesh-1) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, var(--bg-mesh-2) 0%, transparent 40%),
+    radial-gradient(circle at 75% 82%, var(--bg-mesh-3) 0%, transparent 45%),
+    radial-gradient(circle at 22% 85%, rgba(56, 189, 248, 0.16) 0%, transparent 45%);
+}
+
+/* Transparent Specular Glass — iOS 27 Liquid Glass */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(190%);
+  -webkit-backdrop-filter: blur(12px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Balanced Frosted Glass — Elevated Docks, Modals & Controls */
+.frosted-glass {
+  background: var(--frosted-bg);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border: 1px solid var(--frosted-border);
+  box-shadow: var(--frosted-shadow);
+}
+
+/* Unified Glass Popover — Crisp Frosted White / Navy (No Text Bleed) */
+.glass-popover {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 20px 44px -12px rgba(10, 22, 40, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.98);
+}
+
+.dark .glass-popover {
+  background: rgba(10, 24, 46, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 56px -12px rgba(0, 0, 0, 0.88),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Subtle Inner Glass Pill / Nested Tile */
+.liquid-glass-subtle {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px) saturate(170%);
+  -webkit-backdrop-filter: blur(8px) saturate(170%);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .liquid-glass-subtle {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+select option {
+  background-color: #e6f2fc;
+  color: #0a1628;
+}
+
+.dark select option {
+  background-color: #0a1628;
+  color: #f8fafc;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sleek iOS-style thin glass scrollbar for tables & lists */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.6);
+}
+
+/* Custom Hikami Attend Range Slider */
+.hikami-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.hikami-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #0ea5e9;
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.45);
+  transition: transform 0.15s ease;
+}
+
+.hikami-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}

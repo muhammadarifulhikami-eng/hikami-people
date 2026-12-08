@@ -1,0 +1,20 @@
+Seluruh 11 proyek website + situs utama Hikami Dev Agency (total 12 proyek) sudah dirapikan di dalam:
+
+  C:\ARIFUL\04_PROYEK APLIKASI & WEB\HIKAMI -DEV\
+
+Daftar folder proyek di dalam HIKAMI -DEV:
+  1.  SAJIVA+ (FULL REVIEW+FIX SECURITY)
+  2.  WEB_DIMSUM_INC
+  3.  WEB_DIMSUM_INC_FROZEN
+  4.  PORTFOLIO_ARIFUL
+  5.  NUSA_MANDALA_GROUP
+  6.  SMA_HARAPAN_NUSANTARA
+  7.  KALA_RASA_RESTO
+  8.  SERUNI_COVE_HOTEL
+  9.  UNIVERSITAS_MANDALA
+  10. KALA_KOPI_ROASTERY
+  11. MAFATIH_REDESIGN
+  12. HIKAMI-DEV_AGENCY (website utama + docs)
+
+Lihat daftar lengkap repo & URL live pada file README_STRUKTUR_PROYEK.md di folder HIKAMI -DEV.
+Folder "C:\ARIFUL\SAJIVA PLUS" ini dapat dihapus setelah Anda membuka "C:\ARIFUL\04_PROYEK APLIKASI & WEB\HIKAMI -DEV" sebagai workspace IDE.
