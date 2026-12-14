@@ -3,18 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useTheme } from './ThemeProvider';
 import { UserRole } from '@/types/hikami';
 import {
   Building2,
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   Search,
   ShieldCheck,
   Smartphone,
-  Sun,
   Users,
   Crown,
   X,
@@ -33,7 +30,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
   roles: UserRole[];
 }> = [
-  { href: '/app', label: 'Mobile Karyawan', icon: Smartphone, roles: ['EMPLOYEE'] },
+  { href: '/app', label: 'Portal Karyawan', icon: Smartphone, roles: ['EMPLOYEE'] },
   { href: '/manager', label: 'Outlet Manager', icon: Users, roles: ['OUTLET_MANAGER'] },
   { href: '/admin/live', label: 'HR Command', icon: LayoutDashboard, roles: ['HR_ADMIN'] },
   { href: '/admin/approvals', label: 'E-Approval & Payroll', icon: ShieldCheck, roles: ['HR_ADMIN'] },
@@ -45,8 +42,6 @@ const NAV_ITEMS: Array<{
 export function PortalNavbar({
   subtitle,
   hideDesktopNav = false,
-  hideThemeToggle = false,
-  variant = 'auto',
 }: {
   subtitle?: string;
   hideDesktopNav?: boolean;
@@ -55,7 +50,6 @@ export function PortalNavbar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
   const [user, setUser] = useState<NavUser | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -72,18 +66,6 @@ export function PortalNavbar({
       .then((d) => setUser(d.user || null))
       .catch(() => {});
   }, [pathname]);
-
-  useEffect(() => {
-    if (!user || user.role !== 'HR_ADMIN') return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setQuickOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [user]);
 
   useEffect(() => {
     if (!quickOpen || quickData.employees.length > 0) return;
@@ -110,9 +92,7 @@ export function PortalNavbar({
     window.location.assign('/login');
   }
 
-  const visibleItems = user
-    ? NAV_ITEMS.filter((item) => item.roles.includes(user.role))
-    : [];
+  const visibleItems = user ? NAV_ITEMS.filter((item) => item.roles.includes(user.role)) : [];
 
   const homeHref = !user
     ? '/'
@@ -124,139 +104,146 @@ export function PortalNavbar({
     ? '/manager'
     : '/app';
 
-  return (
-    <header className="sticky top-0 z-40 safe-top px-3 pt-3 sm:px-6">
-      <div
-        className={`mx-auto max-w-7xl rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-white backdrop-blur-2xl transition-colors ${
-          variant === 'dark'
-            ? 'bg-[#091B1E]/90 border border-[#10B981]/25 shadow-[0_12px_32px_rgba(9,27,30,0.28)]'
-            : 'bg-gradient-to-r from-[#059669] via-[#10B981] to-[#0EA5E9] dark:from-[#0A1628]/95 dark:via-[#0A1628]/95 dark:to-[#0A1628]/95 border border-white/25 dark:border-white/15 shadow-[0_12px_28px_rgba(16,185,129,0.22)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]'
-        }`}
-      >
-        <Link href={homeHref} className="flex items-center gap-3 min-w-0">
-          <img
-            src="/brand/hikami-people-horizontal.png"
-            alt="Hikami People"
-            className="h-8 sm:h-9 w-auto object-contain shrink-0"
-          />
-          <span className="hidden md:block h-7 w-px bg-white/15 shrink-0" />
-          <div className="hidden md:block min-w-0">
-            <div className="text-xs font-extrabold tracking-tight text-white leading-tight truncate">
-              HRIS &amp; Attendance Platform
-            </div>
-            <p className="text-[11px] font-medium text-slate-300 leading-tight truncate">
-              {subtitle || 'Connecting People'}
-            </p>
-          </div>
-        </Link>
+  const initials = user
+    ? user.full_name
+        .split(' ')
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : '';
 
-        {!hideDesktopNav && (
-          <nav className="hidden lg:flex items-center gap-1">
-            {visibleItems.map((item) => {
-              const active = pathname.startsWith(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-[#10B981] text-[#071516] shadow-sm'
-                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+  return (
+    <header className="glass-header sticky top-4 z-40 mx-4 sm:mx-6 mt-4 rounded-xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4 text-light-on-surface">
+      <Link href={homeHref} className="flex items-center gap-3.5 min-w-0">
+        <img
+          src="/brand/hikami-people-horizontal.png"
+          alt="Hikami People"
+          className="h-8 w-auto object-contain shrink-0"
+        />
+        <span className="hidden sm:block h-7 w-px bg-light-outline-variant shrink-0" />
+        <div className="hidden sm:flex flex-col min-w-0">
+          <span className="text-[13px] font-semibold text-light-on-surface leading-tight truncate">
+            HRIS &amp; Attendance Platform
+          </span>
+          <span className="text-[11px] font-medium text-light-on-surface-variant leading-tight truncate">
+            {subtitle || 'Connecting People'}
+          </span>
+        </div>
+      </Link>
+
+      {!hideDesktopNav && visibleItems.length > 0 && (
+        <nav className="hidden lg:flex items-center gap-1">
+          {visibleItems.map((item) => {
+            const active = pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  active
+                    ? 'bg-indigo-container text-cobalt-brand shadow-sm border border-white'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-white/60'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {!user && (
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/careers"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                pathname.startsWith('/careers')
+                  ? 'bg-indigo-container text-cobalt-brand'
+                  : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-white/60'
+              }`}
+            >
+              Karir
+            </Link>
+            <Link
+              href="/about"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                pathname === '/about'
+                  ? 'bg-indigo-container text-cobalt-brand'
+                  : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-white/60'
+              }`}
+            >
+              Tentang
+            </Link>
+            <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-container text-on-emerald-container text-[11px] font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              SSO Aktif
+            </span>
+          </div>
         )}
 
-        <div className="flex items-center gap-3">
-          {!user && (
-            <div className="flex items-center gap-4 text-xs font-semibold mr-1">
-              <Link
-                href="/careers"
-                className={`transition ${
-                  pathname.startsWith('/careers')
-                    ? 'text-[#FDE68A] font-bold'
-                    : 'text-white/90 hover:text-white'
-                }`}
-              >
-                Karir
-              </Link>
-              <Link
-                href="/about"
-                className={`transition ${
-                  pathname === '/about'
-                    ? 'text-[#34D399] font-bold'
-                    : 'text-white/90 hover:text-white'
-                }`}
-              >
-                About
-              </Link>
+        {user && user.role === 'OUTLET_MANAGER' && (
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-container text-on-emerald-container text-[11px] font-semibold">
+            <Users className="w-3.5 h-3.5" />
+            Outlet Manager
+          </span>
+        )}
+
+        {user && user.role === 'HR_ADMIN' && (
+          <button
+            type="button"
+            onClick={() => setQuickOpen(true)}
+            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl stitch-input text-xs text-light-on-surface-variant font-medium cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Cari...</span>
+            <kbd className="px-1.5 py-0.5 rounded bg-light-surface-container-low text-[10px] font-mono">⌘K</kbd>
+          </button>
+        )}
+
+        {user && (
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-indigo-container text-cobalt-brand font-bold text-xs flex items-center justify-center border border-white">
+              {initials}
             </div>
-          )}
-          {visibleItems.length > 0 && (
-            <button
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle Menu"
-              className="lg:hidden p-2 rounded-xl bg-white/10 border border-white/15 text-white cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          )}
-          {user && user.role === 'HR_ADMIN' && (
+            <div className="hidden sm:block text-left leading-tight">
+              <p className="text-xs font-bold text-light-on-surface">{user.full_name}</p>
+              <p className="text-[10px] font-medium text-light-on-surface-variant">
+                {user.role === 'OUTLET_MANAGER'
+                  ? 'Outlet Manager'
+                  : user.role === 'HR_ADMIN'
+                  ? 'HR Admin'
+                  : user.role.replace(/_/g, ' ')}
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setQuickOpen(true)}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs text-white/95 font-semibold cursor-pointer transition"
+              onClick={handleLogout}
+              className="btn-stitch-glass px-3 py-1.5 rounded-lg text-xs font-semibold text-light-on-surface hover:text-light-error flex items-center gap-1.5 cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5" />
-              <span>Cari...</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono">Ctrl+K</kbd>
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Keluar</span>
             </button>
-          )}
-          {user && (
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:block text-right whitespace-nowrap">
-                <p className="text-xs font-bold leading-none text-white">{user.full_name}</p>
-                <p className="text-[10px] text-white/85 font-semibold">{user.role.replace(/_/g, ' ')}</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 flex items-center gap-1 cursor-pointer transition"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Keluar
-              </button>
-            </div>
-          )}
-          {!hideThemeToggle && (
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle Light/Dark Mode"
-              className="flex items-center gap-1.5 cursor-pointer group"
-            >
-              <span className="w-10 h-5 rounded-full bg-white/15 border border-white/25 p-0.5 flex items-center transition-all">
-                <span
-                  className={`w-4 h-4 rounded-full bg-[#F5E6CA] shadow-sm transition-transform ${
-                    theme === 'dark' ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </span>
-              <span className="p-1.5 rounded-xl bg-white/10 border border-white/15 group-hover:bg-white/20 transition">
-                {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-[#38BDF8]" /> : <Moon className="w-3.5 h-3.5 text-[#F5E6CA]" />}
-              </span>
-            </button>
-          )}
-        </div>
+          </div>
+        )}
+
+        {visibleItems.length > 0 && !hideDesktopNav && (
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle Menu"
+            className="lg:hidden p-2 rounded-lg btn-stitch-glass text-light-on-surface cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        )}
       </div>
 
-      {/* Mobile Hamburger Drawer (Clean Separation from Desktop) */}
       {mobileMenuOpen && visibleItems.length > 0 && (
-        <div className="lg:hidden mt-2 glass-popover rounded-2xl p-2 space-y-1">
+        <div className="lg:hidden absolute top-full left-0 right-0 mt-2 glass-popover rounded-2xl p-2 space-y-1 z-50">
           {visibleItems.map((item) => {
             const active = pathname.startsWith(item.href);
             const Icon = item.icon;
@@ -265,10 +252,8 @@ export function PortalNavbar({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                  active
-                    ? 'bg-[#0EA5E9] text-white shadow-sm'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-white/40 dark:hover:bg-white/10'
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+                  active ? 'bg-indigo-container text-cobalt-brand' : 'text-light-on-surface-variant hover:bg-white/60'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -278,100 +263,58 @@ export function PortalNavbar({
           })}
         </div>
       )}
-      {/* Global Quick Search Modal (Ctrl+K / Cmd+K for HR) */}
+
       {quickOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-start justify-center pt-20 p-4"
           onClick={() => setQuickOpen(false)}
         >
           <div
-            className="glass-popover rounded-3xl w-full max-w-lg p-4 space-y-3 text-slate-900 dark:text-white"
+            className="glass-popover rounded-2xl w-full max-w-lg p-4 space-y-3 text-light-on-surface"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl liquid-glass-subtle">
-              <Search className="w-4 h-4 text-[#0EA5E9]" />
+            <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl stitch-input">
+              <Search className="w-4 h-4 text-cobalt-brand" />
               <input
                 autoFocus
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Cari nama karyawan, NIK, pelamar, atau unit outlet..."
-                className="w-full bg-transparent text-xs font-semibold focus:outline-none"
+                className="w-full bg-transparent text-xs font-medium focus:outline-none"
               />
-              <button onClick={() => setQuickOpen(false)} className="text-[11px] font-bold text-slate-500 cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setQuickOpen(false)}
+                className="text-[11px] font-bold text-light-outline cursor-pointer"
+              >
                 ESC
               </button>
             </div>
             <div className="max-h-72 overflow-y-auto space-y-2 text-xs">
-              {(() => {
-                const q = quickQuery.trim().toLowerCase();
-                const empMatches = quickData.employees
-                  .filter((e) => !q || e.full_name.toLowerCase().includes(q) || e.employee_code.toLowerCase().includes(q))
-                  .slice(0, 4);
-                const appMatches = quickData.applicants
-                  .filter((a) => !q || a.full_name.toLowerCase().includes(q) || a.position_applied.toLowerCase().includes(q))
-                  .slice(0, 3);
-                const outMatches = quickData.outlets
-                  .filter((o) => !q || o.name.toLowerCase().includes(q) || o.code.toLowerCase().includes(q))
-                  .slice(0, 3);
-                return (
-                  <>
-                    {empMatches.length > 0 && (
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold uppercase text-slate-500 px-2">Karyawan</p>
-                        {empMatches.map((e) => (
-                          <button
-                            key={e.id}
-                            onClick={() => {
-                              setQuickOpen(false);
-                              router.push('/admin/live');
-                            }}
-                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#0EA5E9]/15 text-left cursor-pointer"
-                          >
-                            <span className="font-bold">{e.full_name} ({e.employee_code})</span>
-                            <span className="text-[11px] text-slate-500">{e.position_title}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {appMatches.length > 0 && (
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold uppercase text-slate-500 px-2">Pelamar Rekrutmen</p>
-                        {appMatches.map((a) => (
-                          <button
-                            key={a.id}
-                            onClick={() => {
-                              setQuickOpen(false);
-                              router.push(`/admin/recruitment?applicantId=${a.id}`);
-                            }}
-                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#10B981]/15 text-left cursor-pointer"
-                          >
-                            <span className="font-bold">{a.full_name}</span>
-                            <span className="text-[11px] text-[#10B981] font-semibold">{a.position_applied} • {a.stage}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {outMatches.length > 0 && (
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-bold uppercase text-slate-500 px-2">Unit / Outlet</p>
-                        {outMatches.map((o) => (
-                          <button
-                            key={o.id}
-                            onClick={() => {
-                              setQuickOpen(false);
-                              router.push('/admin/outlets');
-                            }}
-                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#0EA5E9]/15 text-left cursor-pointer"
-                          >
-                            <span className="font-bold">{o.code} — {o.name}</span>
-                            <span className="text-[11px] text-[#0EA5E9]">Kelola Unit →</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
+              {quickData.employees
+                .filter(
+                  (e) =>
+                    !quickQuery.trim() ||
+                    e.full_name.toLowerCase().includes(quickQuery.toLowerCase()) ||
+                    e.employee_code.toLowerCase().includes(quickQuery.toLowerCase())
+                )
+                .slice(0, 4)
+                .map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    onClick={() => {
+                      setQuickOpen(false);
+                      router.push('/admin/employees');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-indigo-container text-left cursor-pointer"
+                  >
+                    <span className="font-semibold">
+                      {e.full_name} ({e.employee_code})
+                    </span>
+                    <span className="text-[11px] text-light-on-surface-variant">{e.position_title}</span>
+                  </button>
+                ))}
             </div>
           </div>
         </div>

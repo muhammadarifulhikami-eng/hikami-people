@@ -2,8 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { PortalNavbar } from '@/components/PortalNavbar';
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminShell } from '@/components/AdminShell';
 import { downloadApplicantCvPdf } from '@/lib/exportUtils';
 import { ApplicantStage, JobApplicant, JobPosting, Outlet } from '@/types/hikami';
 import {
@@ -31,7 +30,7 @@ const STAGES: { key: ApplicantStage; label: string; color: string }[] = [
   { key: 'INTERVIEW_USER', label: 'Interview User', color: 'bg-orange-500/15 text-orange-600 dark:text-orange-300' },
   { key: 'TEST', label: 'Test', color: 'bg-violet-500/15 text-violet-600 dark:text-violet-300' },
   { key: 'OFFERING', label: 'Offering', color: 'bg-teal-500/15 text-teal-600 dark:text-teal-300' },
-  { key: 'HIRED', label: 'Terima', color: 'bg-[#10B981]/20 text-[#10B981]' },
+  { key: 'HIRED', label: 'Terima', color: 'bg-emerald-brand/20 text-emerald-brand' },
   { key: 'REJECTED', label: 'Tolak', color: 'bg-rose-500/15 text-rose-500' },
 ];
 
@@ -366,18 +365,12 @@ function RecruitmentContent() {
   }, [aiFilteredBase, stageFilter, aiEnabled, aiPriority, aiMinAge, aiMaxAge]);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <PortalNavbar hideDesktopNav subtitle="Recruitment ATS & Career Portal Manager" />
-
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
-        <AdminSidebar unitCount={outlets.length || 14} />
-
-        <main className="flex-1 min-w-0 space-y-5">
+    <AdminShell unitCount={outlets.length || 14}>
           {/* Header */}
-          <div className="liquid-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-lg font-extrabold">Rekrutmen, Lowongan Kerja &amp; Pipeline Pelamar</h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <h1 className="text-lg font-bold text-light-on-surface">Rekrutmen &amp; Pipeline Pelamar</h1>
+              <p className="text-xs text-light-on-surface-variant">
                 Terbitkan lowongan, atur visibilitas gaji, dan kelola tahap Screening, Tahap Uji, hingga Interview.
               </p>
             </div>
@@ -392,15 +385,15 @@ function RecruitmentContent() {
                 href="/careers"
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2 rounded-xl liquid-glass-subtle text-xs font-bold flex items-center gap-1.5 text-[#0EA5E9]"
+                className="px-4 py-2 rounded-xl liquid-glass-subtle text-xs font-bold flex items-center gap-1.5 text-cobalt-brand"
               >
                 Buka Portal Karir <ExternalLink className="w-3.5 h-3.5" />
               </a>
-              <div className="flex gap-1 p-1 rounded-2xl frosted-glass">
+              <div className="flex gap-1 p-1 rounded-2xl glass-card">
                 <button
                   onClick={() => setTab('PIPELINE')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                    tab === 'PIPELINE' ? 'bg-[#0EA5E9] text-white' : 'text-slate-600 dark:text-slate-300'
+                    tab === 'PIPELINE' ? 'bg-cobalt-brand text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Pelamar ({applicants.length})
@@ -408,7 +401,7 @@ function RecruitmentContent() {
                 <button
                   onClick={() => setTab('JOBS')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                    tab === 'JOBS' ? 'bg-[#10B981] text-white' : 'text-slate-600 dark:text-slate-300'
+                    tab === 'JOBS' ? 'bg-emerald-brand text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Lowongan ({jobs.length})
@@ -418,7 +411,7 @@ function RecruitmentContent() {
           </div>
 
           {toast && (
-            <div className="rounded-2xl p-3 bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-xs font-bold">
+            <div className="rounded-2xl p-3 bg-emerald-brand/15 border border-[#10B981]/40 text-emerald-brand text-xs font-bold">
               {toast}
             </div>
           )}
@@ -435,10 +428,10 @@ function RecruitmentContent() {
                     (a.stage === 'INTERVIEW_HR' || a.stage === 'INTERVIEW_USER' || a.stage === 'TEST')
                 );
                 return (
-                  <div className="liquid-glass rounded-3xl p-4 sm:p-5 border border-[#0EA5E9]/35 space-y-3">
+                  <div className="liquid-glass rounded-3xl p-4 sm:p-5 border border-cobalt-brand/35 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="h-8 w-8 rounded-xl bg-[#0EA5E9]/15 text-[#0EA5E9] flex items-center justify-center">
+                        <span className="h-8 w-8 rounded-xl bg-cobalt-brand/15 text-cobalt-brand flex items-center justify-center">
                           <Bell className="w-4 h-4" />
                         </span>
                         <div>
@@ -466,7 +459,7 @@ function RecruitmentContent() {
                           return (
                             <div key={iv.id} className="liquid-glass-subtle rounded-2xl p-3 space-y-2 text-xs">
                               <div className="flex items-center justify-between">
-                                <span className="font-extrabold text-[#0EA5E9]">{iv.interview_time || '10:00'} WIB</span>
+                                <span className="font-extrabold text-cobalt-brand">{iv.interview_time || '10:00'} WIB</span>
                                 <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold">
                                   {stageLabel}
                                 </span>
@@ -481,7 +474,7 @@ function RecruitmentContent() {
                                 <button
                                   type="button"
                                   onClick={() => openStageModal(iv)}
-                                  className="px-2.5 py-1.5 rounded-xl bg-[#0EA5E9] text-white text-[10px] font-extrabold cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-xl bg-cobalt-brand text-white text-[10px] font-extrabold cursor-pointer"
                                 >
                                   Tindak
                                 </button>
@@ -489,13 +482,13 @@ function RecruitmentContent() {
                                   href={`https://wa.me/${waPhone}?text=${waText}`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="flex-1 py-1.5 rounded-xl bg-[#10B981]/15 text-[#10B981] text-[10px] font-extrabold flex items-center justify-center gap-1"
+                                  className="flex-1 py-1.5 rounded-xl bg-emerald-brand/15 text-emerald-brand text-[10px] font-extrabold flex items-center justify-center gap-1"
                                 >
                                   <MessageCircle className="w-3 h-3" /> WA
                                 </a>
                                 <button
                                   onClick={() => downloadIcsReminder(iv)}
-                                  className="px-2.5 py-1.5 rounded-xl bg-[#0EA5E9]/15 text-[#0EA5E9] text-[10px] font-extrabold flex items-center justify-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-xl bg-cobalt-brand/15 text-cobalt-brand text-[10px] font-extrabold flex items-center justify-center gap-1 cursor-pointer"
                                 >
                                   <Calendar className="w-3 h-3" /> .ics
                                 </button>
@@ -530,7 +523,7 @@ function RecruitmentContent() {
                         setStageFilter('ALL');
                         setAiEnabled(true);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-[#0EA5E9]/15 text-[#0EA5E9] text-[11px] font-extrabold cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-cobalt-brand/15 text-cobalt-brand text-[11px] font-extrabold cursor-pointer"
                     >
                       Uji: 10 Pelamar Barista
                     </button>
@@ -542,7 +535,7 @@ function RecruitmentContent() {
                             'TEST'
                           )
                         }
-                        className="px-3 py-1.5 rounded-xl bg-[#10B981] text-white text-[11px] font-extrabold cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-emerald-brand text-white text-[11px] font-extrabold cursor-pointer"
                       >
                         Loloskan Top 3 ke Tahap Uji
                       </button>
@@ -616,7 +609,7 @@ function RecruitmentContent() {
                 <button
                   onClick={() => setStageFilter('ALL')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                    stageFilter === 'ALL' ? 'bg-[#0EA5E9] text-white' : 'liquid-glass-subtle'
+                    stageFilter === 'ALL' ? 'bg-cobalt-brand text-white' : 'liquid-glass-subtle'
                   }`}
                 >
                   Semua ({aiFilteredBase.length})
@@ -628,7 +621,7 @@ function RecruitmentContent() {
                       key={st.key}
                       onClick={() => setStageFilter(st.key)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                        stageFilter === st.key ? 'bg-[#0EA5E9] text-white' : 'liquid-glass-subtle'
+                        stageFilter === st.key ? 'bg-cobalt-brand text-white' : 'liquid-glass-subtle'
                       }`}
                     >
                       {st.label} ({count})
@@ -636,12 +629,12 @@ function RecruitmentContent() {
                   );
                 })}
               </div>
-              <div className="flex gap-1 p-1 rounded-xl frosted-glass text-[11px] font-bold">
+              <div className="flex gap-1 p-1 rounded-xl glass-card text-[11px] font-bold">
                 <button
                   type="button"
                   onClick={() => setPipelineView('LIST')}
                   className={`px-3 py-1 rounded-lg cursor-pointer ${
-                    pipelineView === 'LIST' ? 'bg-[#0EA5E9] text-white' : 'text-slate-600 dark:text-slate-300'
+                    pipelineView === 'LIST' ? 'bg-cobalt-brand text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Daftar
@@ -650,7 +643,7 @@ function RecruitmentContent() {
                   type="button"
                   onClick={() => setPipelineView('KANBAN')}
                   className={`px-3 py-1 rounded-lg cursor-pointer ${
-                    pipelineView === 'KANBAN' ? 'bg-[#10B981] text-white' : 'text-slate-600 dark:text-slate-300'
+                    pipelineView === 'KANBAN' ? 'bg-emerald-brand text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   Kanban
@@ -679,10 +672,10 @@ function RecruitmentContent() {
                             colCards.map((ap) => (
                               <div key={ap.id} className="liquid-glass-subtle rounded-xl p-3 space-y-2 text-xs">
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="font-mono text-[10px] text-[#0EA5E9] font-bold">
+                                  <span className="font-mono text-[10px] text-cobalt-brand font-bold">
                                     {ap.tracking_code || ap.id}
                                   </span>
-                                  <span className="text-[10px] font-bold text-[#10B981]">
+                                  <span className="text-[10px] font-bold text-emerald-brand">
                                     {ap.experience_years ?? 1} thn • {ap.distance_km ?? 4} km
                                   </span>
                                 </div>
@@ -692,7 +685,7 @@ function RecruitmentContent() {
                                   <button
                                     type="button"
                                     onClick={() => openStageModal(ap)}
-                                    className="flex-1 py-1.5 rounded-lg bg-[#0EA5E9] text-white text-[10px] font-extrabold cursor-pointer"
+                                    className="flex-1 py-1.5 rounded-lg bg-cobalt-brand text-white text-[10px] font-extrabold cursor-pointer"
                                   >
                                     Tahap
                                   </button>
@@ -718,9 +711,9 @@ function RecruitmentContent() {
                   const stageMeta = STAGES.find((s) => s.key === ap.stage) || STAGES[0];
                   const scoreColor =
                     aiScore >= 85
-                      ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/40'
+                      ? 'bg-emerald-brand/20 text-emerald-brand border-[#10B981]/40'
                       : aiScore >= 70
-                      ? 'bg-[#0EA5E9]/20 text-[#0EA5E9] border-[#0EA5E9]/40'
+                      ? 'bg-cobalt-brand/20 text-cobalt-brand border-cobalt-brand/40'
                       : 'bg-amber-500/20 text-amber-500 border-amber-500/40';
                   return (
                     <div key={ap.id} className="liquid-glass rounded-3xl p-5 space-y-4">
@@ -733,7 +726,7 @@ function RecruitmentContent() {
                             <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold ${scoreColor}`}>
                               AI Match: {aiScore}/100
                             </span>
-                            <span className="font-mono text-[10px] font-bold text-[#0EA5E9]">
+                            <span className="font-mono text-[10px] font-bold text-cobalt-brand">
                               {ap.tracking_code || ap.id}
                             </span>
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${stageMeta.color}`}>
@@ -741,7 +734,7 @@ function RecruitmentContent() {
                             </span>
                           </div>
                           <h3 className="text-base font-extrabold flex items-center gap-2">
-                            <Users className="w-4 h-4 text-[#10B981]" />
+                            <Users className="w-4 h-4 text-emerald-brand" />
                             {ap.full_name}
                           </h3>
                           <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -755,7 +748,7 @@ function RecruitmentContent() {
                               Pengalaman: <strong>{ap.experience_years ?? 1} thn</strong>
                             </span>
                             <span className="px-2.5 py-0.5 rounded-lg liquid-glass-subtle font-semibold inline-flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-[#10B981]" />
+                              <MapPin className="w-3 h-3 text-emerald-brand" />
                               Jarak: <strong>{ap.distance_km ?? 4} km</strong>
                             </span>
                             <span className="px-2.5 py-0.5 rounded-lg liquid-glass-subtle font-semibold">
@@ -763,7 +756,7 @@ function RecruitmentContent() {
                             </span>
                           </div>
                           {reasons.length > 0 && (
-                            <p className="text-[11px] text-[#10B981] font-semibold">
+                            <p className="text-[11px] text-emerald-brand font-semibold">
                               AI Insight: {reasons.join(' • ')}
                             </p>
                           )}
@@ -771,7 +764,7 @@ function RecruitmentContent() {
                             <button
                               type="button"
                               onClick={() => setPreviewCv({ ap, aiScore, aiInsight: reasons.join(' • ') })}
-                              className="px-3 py-1.5 rounded-xl bg-[#0EA5E9]/15 text-[#0EA5E9] font-extrabold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#0EA5E9]/25 transition"
+                              className="px-3 py-1.5 rounded-xl bg-cobalt-brand/15 text-cobalt-brand font-extrabold inline-flex items-center gap-1.5 cursor-pointer hover:bg-cobalt-brand/25 transition"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               Lihat &amp; Cetak CV ({ap.cv_filename || 'CV.pdf'})
@@ -781,7 +774,7 @@ function RecruitmentContent() {
                               onClick={() => downloadApplicantCvPdf(ap, aiScore, reasons.join(' • '))}
                               className="px-2.5 py-1.5 rounded-xl liquid-glass-subtle font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <Download className="w-3.5 h-3.5 text-[#10B981]" />
+                              <Download className="w-3.5 h-3.5 text-emerald-brand" />
                               PDF
                             </button>
                             {ap.portfolio_url && (
@@ -789,7 +782,7 @@ function RecruitmentContent() {
                                 href={ap.portfolio_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#10B981] hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-emerald-brand hover:underline"
                               >
                                 Portofolio <ExternalLink className="w-3 h-3" />
                               </a>
@@ -801,7 +794,7 @@ function RecruitmentContent() {
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
                         <div className="text-[11px] text-slate-600 dark:text-slate-400">
                           {ap.interview_schedule ? (
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0EA5E9]">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-cobalt-brand">
                               <Calendar className="w-3.5 h-3.5" />
                               Jadwal: {ap.interview_schedule}
                             </span>
@@ -841,7 +834,7 @@ function RecruitmentContent() {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
               <form onSubmit={handleCreateJob} className="lg:col-span-2 liquid-glass rounded-3xl p-5 space-y-3 h-fit">
                 <h2 className="text-sm font-extrabold flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#10B981]" />
+                  <Plus className="w-4 h-4 text-emerald-brand" />
                   Buat Lowongan Pekerjaan Baru
                 </h2>
                 <input
@@ -952,16 +945,16 @@ function RecruitmentContent() {
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                                 job.status === 'OPEN'
-                                  ? 'bg-[#10B981]/15 text-[#10B981]'
+                                  ? 'bg-emerald-brand/15 text-emerald-brand'
                                   : 'bg-slate-500/15 text-slate-500'
                               }`}
                             >
                               {job.status}
                             </span>
-                            <span className="text-[11px] font-bold text-[#0EA5E9]">{job.outlet_name}</span>
+                            <span className="text-[11px] font-bold text-cobalt-brand">{job.outlet_name}</span>
                           </div>
                           <h3 className="text-base font-extrabold mt-1 flex items-center gap-2">
-                            <Briefcase className="w-4 h-4 text-[#0EA5E9]" />
+                            <Briefcase className="w-4 h-4 text-cobalt-brand" />
                             {job.title}
                           </h3>
                           <p className="text-xs text-slate-500 mt-0.5">
@@ -980,7 +973,7 @@ function RecruitmentContent() {
                             }}
                             className="px-3 py-1.5 rounded-xl liquid-glass-subtle text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                           >
-                            {copiedSlug === job.slug ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
+                            {copiedSlug === job.slug ? <Check className="w-3.5 h-3.5 text-emerald-brand" /> : <Copy className="w-3.5 h-3.5" />}
                             {copiedSlug === job.slug ? 'Tersalin' : 'Copy Link'}
                           </button>
                           <button
@@ -998,8 +991,6 @@ function RecruitmentContent() {
               </div>
             </div>
           )}
-        </main>
-      </div>
 
       {/* Modal Preview & Cetak CV Pelamar untuk Manajer / HR */}
       {previewCv && (
@@ -1007,7 +998,7 @@ function RecruitmentContent() {
           <div className="glass-popover rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-white/10">
               <div>
-                <p className="text-[11px] font-bold text-[#10B981]">
+                <p className="text-[11px] font-bold text-emerald-brand">
                   CURRICULUM VITAE • {previewCv.ap.tracking_code || previewCv.ap.id}
                 </p>
                 <h3 className="text-lg font-extrabold">{previewCv.ap.full_name}</h3>
@@ -1024,7 +1015,7 @@ function RecruitmentContent() {
                   onClick={() => downloadApplicantCvPdf(previewCv.ap, previewCv.aiScore, previewCv.aiInsight)}
                   className="px-3 py-2 rounded-xl liquid-glass-subtle text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                  <Download className="w-3.5 h-3.5 text-cobalt-brand" />
                   Unduh PDF
                 </button>
                 <button
@@ -1037,7 +1028,7 @@ function RecruitmentContent() {
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="rounded-2xl p-4 bg-[#10B981]/10 border border-[#10B981]/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="rounded-2xl p-4 bg-emerald-brand/10 border border-[#10B981]/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <p><strong>Posisi Dilamar:</strong> {previewCv.ap.position_applied}</p>
                 <p><strong>AI Match Score:</strong> {previewCv.aiScore}/100</p>
                 <p><strong>Email:</strong> {previewCv.ap.email}</p>
@@ -1047,14 +1038,14 @@ function RecruitmentContent() {
               </div>
 
               <div className="space-y-1">
-                <h4 className="font-extrabold text-[#0EA5E9]">Ringkasan Profil</h4>
+                <h4 className="font-extrabold text-cobalt-brand">Ringkasan Profil</h4>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {previewCv.ap.cv_profile?.summary || previewCv.ap.cover_letter || '-'}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-extrabold text-[#0EA5E9]">Riwayat Pengalaman Kerja</h4>
+                <h4 className="font-extrabold text-cobalt-brand">Riwayat Pengalaman Kerja</h4>
                 {(previewCv.ap.cv_profile?.work_history || []).map((w, idx) => (
                   <div key={idx} className="rounded-2xl p-3 liquid-glass-subtle space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1">
@@ -1068,11 +1059,11 @@ function RecruitmentContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-2xl p-3 liquid-glass-subtle space-y-1">
-                  <h4 className="font-extrabold text-[#10B981]">Pendidikan Terakhir</h4>
+                  <h4 className="font-extrabold text-emerald-brand">Pendidikan Terakhir</h4>
                   <p>{previewCv.ap.cv_profile?.education || '-'}</p>
                 </div>
                 <div className="rounded-2xl p-3 liquid-glass-subtle space-y-1">
-                  <h4 className="font-extrabold text-[#10B981]">Sertifikasi &amp; Keahlian</h4>
+                  <h4 className="font-extrabold text-emerald-brand">Sertifikasi &amp; Keahlian</h4>
                   <p>{[...(previewCv.ap.cv_profile?.certifications || []), ...(previewCv.ap.skills || [])].join(' • ') || '-'}</p>
                 </div>
               </div>
@@ -1087,7 +1078,7 @@ function RecruitmentContent() {
           <div className="glass-popover rounded-3xl w-full max-w-lg p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold text-[#10B981]">UPDATE PIPELINE REKRUTMEN</p>
+                <p className="text-[11px] font-bold text-emerald-brand">UPDATE PIPELINE REKRUTMEN</p>
                 <h3 className="text-lg font-extrabold">{stageModal.full_name}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   {stageModal.position_applied} • {stageModal.tracking_code || stageModal.id}
@@ -1120,8 +1111,8 @@ function RecruitmentContent() {
               </div>
 
               {(modalStage === 'INTERVIEW_HR' || modalStage === 'INTERVIEW_USER' || modalStage === 'TEST') && (
-                <div className="rounded-2xl p-3.5 bg-[#10B981]/10 border border-[#10B981]/30 space-y-2.5">
-                  <p className="font-extrabold text-[#10B981]">
+                <div className="rounded-2xl p-3.5 bg-emerald-brand/10 border border-[#10B981]/30 space-y-2.5">
+                  <p className="font-extrabold text-emerald-brand">
                     Jadwal Wajib (Otomatis Masuk ke Reminder Hari Ini)
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -1204,7 +1195,7 @@ function RecruitmentContent() {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   );
 }
 

@@ -738,47 +738,52 @@ export default function EmployeeMobileAppPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center pb-32">
-      {/* Orbit Work Clean Header: Avatar + Date + Greeting + Notification Bell */}
-      <div className="w-full max-w-md px-4 pt-3 safe-top flex items-center justify-between">
+      {/* Stitch Floating Glass Top Header */}
+      <header className="glass-header w-full max-w-2xl px-4 py-3 mt-3 rounded-2xl flex items-center justify-between mx-auto">
         <div className="flex items-center gap-3">
           {employee?.avatar_url ? (
             <img
               src={employee.avatar_url}
               alt={employee.full_name}
-              className="h-10 w-10 rounded-full object-cover border border-white/60 shadow-sm"
+              className="h-10 w-10 rounded-full object-cover border border-white/80 shadow-sm"
             />
           ) : (
-            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] flex items-center justify-center text-white font-bold text-sm shadow-sm">
-              {employee?.full_name?.charAt(0) || 'H'}
+            <div className="h-10 w-10 rounded-full bg-indigo-container text-cobalt-brand flex items-center justify-center font-bold text-sm border border-white shadow-sm">
+              {employee?.full_name
+                ?.split(' ')
+                .map((p) => p[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase() || 'AR'}
             </div>
           )}
           <div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-light-on-surface-variant">
               {now
                 ? new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }).format(now)
-                : 'Hari ini'}
+                : 'Sel, 8 Des'}
             </p>
-            <p className="text-sm font-extrabold leading-tight">Halo, {employee?.full_name || 'Karyawan'}</p>
+            <p className="text-sm font-bold text-light-on-surface leading-tight">Halo, {employee?.full_name || 'Karyawan'}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setNotifOpen((v) => !v)}
-            className="relative p-2.5 rounded-full frosted-glass cursor-pointer"
+            className="relative p-2.5 rounded-full btn-stitch-glass cursor-pointer"
             title="Notifikasi"
           >
-            <Bell className="w-4 h-4" strokeWidth={1.75} />
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-rose-500" />
+            <Bell className="w-4 h-4 text-light-on-surface" strokeWidth={1.75} />
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-light-error" />
           </button>
-          <button onClick={toggleTheme} className="p-2.5 rounded-full frosted-glass cursor-pointer" title="Mode Terang/Gelap">
+          <button onClick={toggleTheme} className="p-2.5 rounded-full btn-stitch-glass cursor-pointer" title="Mode Terang/Gelap">
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#38BDF8]" strokeWidth={1.75} />
+              <Sun className="w-4 h-4 text-cobalt-brand" strokeWidth={1.75} />
             ) : (
-              <Moon className="w-4 h-4" strokeWidth={1.75} />
+              <Moon className="w-4 h-4 text-light-on-surface" strokeWidth={1.75} />
             )}
           </button>
         </div>
-      </div>
+      </header>
 
       {notifOpen && (
         <div className="w-full max-w-md px-4 mt-2">
@@ -806,7 +811,7 @@ export default function EmployeeMobileAppPage() {
           <div
             className={`rounded-2xl p-3 text-xs font-semibold border ${
               toast.type === 'ok'
-                ? 'bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981]'
+                ? 'bg-emerald-brand/15 border-[#10B981]/40 text-emerald-brand'
                 : 'bg-rose-500/15 border-rose-500/40 text-rose-400'
             }`}
           >
@@ -843,18 +848,18 @@ export default function EmployeeMobileAppPage() {
               </div>
             )}
 
-            {/* Synergy HR Style Hero Shift Card (Putih + Biru Muda + Hijau) */}
-            <div className="rounded-[28px] p-5 space-y-3.5 relative overflow-hidden border border-white/90 dark:border-white/15 bg-gradient-to-br from-[#E0F4FF]/90 via-[#ECFDF5]/75 to-white/95 dark:from-[#0C2340]/85 dark:via-[#0A1F2E]/80 dark:to-[#081424]/95 shadow-lg backdrop-blur-xl">
+            {/* Stitch Hero Shift Card */}
+            <div className="glass-card rounded-2xl p-5 space-y-3.5 relative overflow-hidden">
               <div className="flex items-center justify-between">
                 <span
                   className={`text-[10px] font-extrabold tracking-wide px-2.5 py-1 rounded-full flex items-center gap-1.5 ${
                     heroState === 'CHECKED_IN' || heroState === 'CHECKED_OUT'
-                      ? 'bg-[#10B981]/15 text-[#10B981]'
+                      ? 'bg-emerald-brand/15 text-emerald-brand'
                       : heroState === 'OUTSIDE'
                       ? 'bg-rose-500/15 text-rose-500'
                       : heroState === 'OFFLINE'
                       ? 'bg-amber-500/15 text-amber-500'
-                      : 'bg-[#0EA5E9]/15 text-[#0EA5E9]'
+                      : 'bg-cobalt-brand/15 text-cobalt-brand'
                   }`}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -884,7 +889,7 @@ export default function EmployeeMobileAppPage() {
                     </p>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full liquid-glass-subtle text-[11px] font-bold">
                       {weather.kind === 'RAIN' ? (
-                        <CloudRain className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                        <CloudRain className="w-3.5 h-3.5 text-cobalt-brand" />
                       ) : weather.kind === 'CLOUD' ? (
                         <Cloud className="w-3.5 h-3.5 text-[#38BDF8]" />
                       ) : (
@@ -896,7 +901,7 @@ export default function EmployeeMobileAppPage() {
                 </div>
                 <button
                   onClick={() => openLivenessCamera(todayClockIn && !todayClockOut ? 'CLOCK_OUT' : 'CLOCK_IN')}
-                  className="px-4 py-2.5 rounded-2xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-bold text-xs shadow-md active:scale-[0.98] transition flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-4 py-2.5 rounded-xl btn-stitch-primary font-bold text-xs active:scale-[0.98] transition flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Camera className="w-3.5 h-3.5" strokeWidth={2} />
                   {todayClockIn && !todayClockOut ? 'Check out' : 'Check in'}
@@ -913,7 +918,7 @@ export default function EmployeeMobileAppPage() {
                 </div>
                 <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>{outlet?.name}</span>
-                  <button onClick={refreshLocation} className="text-[#0EA5E9] font-bold flex items-center gap-1 cursor-pointer">
+                  <button onClick={refreshLocation} className="text-cobalt-brand font-bold flex items-center gap-1 cursor-pointer">
                     <RefreshCw className={`w-3 h-3 ${refreshingLoc ? 'animate-spin' : ''}`} />
                     Perbarui GPS
                   </button>
@@ -946,7 +951,7 @@ export default function EmployeeMobileAppPage() {
                 </button>
                 <div>
                   <p className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Overtime</p>
-                  <p className="text-xs font-extrabold text-[#10B981] mt-0.5">
+                  <p className="text-xs font-extrabold text-emerald-brand mt-0.5">
                     +{myOvertimes.filter((o) => o.status === 'APPROVED').reduce((s, o) => s + o.duration_hours, 0)}j
                   </p>
                 </div>
@@ -958,10 +963,10 @@ export default function EmployeeMobileAppPage() {
               <p className="text-xs font-extrabold px-1">Quick actions</p>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { label: 'Ajukan', icon: FileText, color: 'bg-[#38BDF8]/15 text-[#0EA5E9]', onClick: () => { setActiveTab('REQUESTS'); setReqModalOpen(true); } },
-                  { label: 'Slip Gaji', icon: Briefcase, color: 'bg-[#10B981]/15 text-[#10B981]', onClick: () => { if (employee) downloadPayslipPdf(computeEmployeePayroll(employee, myLogs.length, myOvertimes, [], [], 0)); } },
-                  { label: 'Kalender', icon: CalendarIcon, color: 'bg-[#38BDF8]/15 text-[#0EA5E9]', onClick: () => setActiveTab('CALENDAR') },
-                  { label: 'Profil', icon: IdCard, color: 'bg-[#10B981]/15 text-[#10B981]', onClick: () => setActiveTab('PROFILE') },
+                  { label: 'Ajukan', icon: FileText, color: 'bg-[#38BDF8]/15 text-cobalt-brand', onClick: () => { setActiveTab('REQUESTS'); setReqModalOpen(true); } },
+                  { label: 'Slip Gaji', icon: Briefcase, color: 'bg-emerald-brand/15 text-emerald-brand', onClick: () => { if (employee) downloadPayslipPdf(computeEmployeePayroll(employee, myLogs.length, myOvertimes, [], [], 0)); } },
+                  { label: 'Kalender', icon: CalendarIcon, color: 'bg-[#38BDF8]/15 text-cobalt-brand', onClick: () => setActiveTab('CALENDAR') },
+                  { label: 'Profil', icon: IdCard, color: 'bg-emerald-brand/15 text-emerald-brand', onClick: () => setActiveTab('PROFILE') },
                 ].map((qa) => {
                   const Icon = qa.icon;
                   return (
@@ -986,9 +991,9 @@ export default function EmployeeMobileAppPage() {
                 onClick={() => setActiveTab('REQUESTS')}
                 className="liquid-glass rounded-3xl p-4 text-left space-y-1.5 cursor-pointer hover:scale-[1.01] transition"
               >
-                <Umbrella className="w-5 h-5 text-[#0EA5E9] dark:text-[#38BDF8]" strokeWidth={1.75} />
+                <Umbrella className="w-5 h-5 text-cobalt-brand dark:text-[#38BDF8]" strokeWidth={1.75} />
                 <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Sisa cuti tahunan</p>
-                <p className="text-2xl font-black text-[#0EA5E9] dark:text-[#38BDF8]">{sisaCuti}</p>
+                <p className="text-2xl font-black text-cobalt-brand dark:text-[#38BDF8]">{sisaCuti}</p>
                 <p className="text-[10px] text-slate-600 dark:text-slate-400">hari tersisa</p>
               </button>
               <button
@@ -1052,7 +1057,7 @@ export default function EmployeeMobileAppPage() {
                           className="p-2 rounded-xl liquid-glass-subtle text-[10px] font-bold flex justify-between cursor-pointer"
                         >
                           <span className="truncate">{opt.label}</span>
-                          <span className="text-[#10B981]">{opt.votes}</span>
+                          <span className="text-emerald-brand">{opt.votes}</span>
                         </button>
                       ))}
                     </div>
@@ -1084,7 +1089,7 @@ export default function EmployeeMobileAppPage() {
                   </div>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      l.is_late ? 'bg-amber-500/20 text-amber-400' : 'bg-[#10B981]/20 text-[#10B981]'
+                      l.is_late ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-brand/20 text-emerald-brand'
                     }`}
                   >
                     {l.is_late ? `• Telat ${l.late_minutes}m` : '• On time'}
@@ -1110,11 +1115,11 @@ export default function EmployeeMobileAppPage() {
           return (
           <div className="space-y-3.5">
             {/* Segmented Control Week | Month (Orbit Work Foto 5) */}
-            <div className="frosted-glass rounded-2xl p-1 grid grid-cols-2 gap-1">
+            <div className="glass-card rounded-2xl p-1 grid grid-cols-2 gap-1">
               <button
                 onClick={() => setCalMode('WEEK')}
                 className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  calMode === 'WEEK' ? 'bg-white text-[#0E1A2B] dark:bg-[#0EA5E9] dark:text-white shadow-sm' : 'text-slate-500'
+                  calMode === 'WEEK' ? 'bg-white text-[#0E1A2B] dark:bg-cobalt-brand dark:text-white shadow-sm' : 'text-slate-500'
                 }`}
               >
                 Week
@@ -1122,7 +1127,7 @@ export default function EmployeeMobileAppPage() {
               <button
                 onClick={() => setCalMode('MONTH')}
                 className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  calMode === 'MONTH' ? 'bg-white text-[#0E1A2B] dark:bg-[#0EA5E9] dark:text-white shadow-sm' : 'text-slate-500'
+                  calMode === 'MONTH' ? 'bg-white text-[#0E1A2B] dark:bg-cobalt-brand dark:text-white shadow-sm' : 'text-slate-500'
                 }`}
               >
                 Month
@@ -1145,7 +1150,7 @@ export default function EmployeeMobileAppPage() {
                         key={d.iso}
                         onClick={() => setSelectedDay(d.iso)}
                         className={`py-2.5 rounded-2xl flex flex-col items-center gap-1 text-xs cursor-pointer transition ${
-                          active ? 'bg-[#0EA5E9] text-white font-black shadow-md' : 'liquid-glass-subtle'
+                          active ? 'bg-cobalt-brand text-white font-black shadow-md' : 'liquid-glass-subtle'
                         }`}
                       >
                         <span className="text-[10px] opacity-75">{d.dayName}</span>
@@ -1179,7 +1184,7 @@ export default function EmployeeMobileAppPage() {
                         key={idx}
                         onClick={() => setSelectedDay(iso)}
                         className={`py-1.5 rounded-full flex flex-col items-center cursor-pointer transition ${
-                          active ? 'border-2 border-[#0EA5E9] font-black text-[#0EA5E9] dark:text-[#38BDF8]' : ''
+                          active ? 'border-2 border-cobalt-brand font-black text-cobalt-brand dark:text-[#38BDF8]' : ''
                         }`}
                       >
                         <span>{day}</span>
@@ -1195,7 +1200,7 @@ export default function EmployeeMobileAppPage() {
                 <div className="flex flex-wrap justify-center gap-3 pt-2 border-t border-white/10 text-[10px] text-slate-500 dark:text-slate-400">
                   <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#12B76A]" /> On time</span>
                   <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Late</span>
-                  <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" /> Cuti</span>
+                  <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-cobalt-brand" /> Cuti</span>
                   <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Alpha</span>
                 </div>
               </div>
@@ -1207,12 +1212,12 @@ export default function EmployeeMobileAppPage() {
               {myLogs.filter((l) => l.local_date === selectedDay).length === 0 ? (
                 <p className="text-xs text-slate-600 dark:text-slate-400 py-2">Belum ada catatan absensi pada tanggal ini.</p>
               ) : (
-                <div className="space-y-3 pl-3 border-l-2 border-[#0EA5E9]/40">
+                <div className="space-y-3 pl-3 border-l-2 border-cobalt-brand/40">
                   {myLogs
                     .filter((l) => l.local_date === selectedDay)
                     .map((l) => (
                       <div key={l.id} className="relative pl-3 text-xs">
-                        <span className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full bg-[#0EA5E9] ring-4 ring-[#0EA5E9]/20" />
+                        <span className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full bg-cobalt-brand ring-4 ring-[#0EA5E9]/20" />
                         <div className="flex justify-between font-bold">
                           <span>{l.attendance_type === 'CLOCK_IN' ? 'Checked in' : 'Checked out'}</span>
                           <span className="text-[#12B76A]">
@@ -1279,7 +1284,7 @@ export default function EmployeeMobileAppPage() {
                   <span
                     className={`text-[10px] font-bold px-2 py-1 rounded-full ${
                       item.status === 'APPROVED'
-                        ? 'bg-[#10B981]/20 text-[#10B981]'
+                        ? 'bg-emerald-brand/20 text-emerald-brand'
                         : item.status === 'REJECTED'
                         ? 'bg-rose-500/20 text-rose-400'
                         : 'bg-amber-500/20 text-amber-400'
@@ -1323,7 +1328,7 @@ export default function EmployeeMobileAppPage() {
           <div className="space-y-4">
             {/* Synergy HR Profile Gradient Header Banner + 2 Stat Cards (Putih • Biru Muda • Hijau) */}
             <div className="rounded-[30px] overflow-hidden shadow-lg border border-white/80 dark:border-white/15 bg-white/75 dark:bg-[#0A1628]/80 backdrop-blur-xl">
-              <div className="bg-gradient-to-br from-[#0EA5E9] via-[#38BDF8] to-[#10B981] px-5 pt-6 pb-8 text-center text-white space-y-2">
+              <div className="bg-gradient-to-br from-cobalt-brand to-light-primary px-5 pt-6 pb-8 text-center text-white space-y-2">
                 <div className="flex justify-center">
                   {employee?.avatar_url ? (
                     <img
@@ -1352,38 +1357,38 @@ export default function EmployeeMobileAppPage() {
               {/* 2-Column Stat Cards */}
               <div className="grid grid-cols-2 gap-2.5 p-3.5 -mt-4">
                 <div className="liquid-glass rounded-2xl p-3 text-center">
-                  <p className="text-lg font-black text-[#0EA5E9]">{yrs > 0 ? `${yrs}.${mos} thn` : `${mos} bln`}</p>
+                  <p className="text-lg font-black text-cobalt-brand">{yrs > 0 ? `${yrs}.${mos} thn` : `${mos} bln`}</p>
                   <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Masa Kerja</p>
                 </div>
                 <div className="liquid-glass rounded-2xl p-3 text-center">
-                  <p className="text-lg font-black text-[#10B981]">{empRate}%</p>
+                  <p className="text-lg font-black text-emerald-brand">{empRate}%</p>
                   <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Kehadiran</p>
                 </div>
               </div>
             </div>
 
-            {/* Dark Glass Payroll Summary Card (Screen 4 Synergy HR Style) */}
+            {/* Dark Glass Payroll Summary Card */}
             {empSlip && (
-              <div className="rounded-3xl p-4 bg-gradient-to-br from-[#0A1628] to-[#0F294A] text-white shadow-lg border border-white/15 space-y-3">
+              <div className="glass-dark-card rounded-2xl p-4 text-white space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-300 font-semibold">Estimasi Take-Home Pay</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-brand/20 text-emerald-brand font-bold">
                     PTKP {empSlip.ptkpStatus}
                   </span>
                 </div>
-                <p className="text-2xl font-black tracking-tight">
+                <p className="text-2xl font-black tracking-tight tabular-nums">
                   Rp {empSlip.netTakeHomePay.toLocaleString('id-ID')}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => downloadPayslipPdf(empSlip)}
-                    className="py-2 rounded-xl bg-[#0EA5E9] text-white text-xs font-bold cursor-pointer"
+                    className="py-2 rounded-xl btn-stitch-primary text-xs font-bold cursor-pointer"
                   >
                     Unduh Slip PDF
                   </button>
                   <button
                     onClick={() => setFinanceModalOpen(true)}
-                    className="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer"
+                    className="py-2 rounded-xl btn-stitch-secondary text-xs font-bold cursor-pointer"
                   >
                     Klaim / Kasbon
                   </button>
@@ -1434,7 +1439,7 @@ export default function EmployeeMobileAppPage() {
                       tenureText,
                     });
                   }}
-                  className="py-2.5 px-3 rounded-2xl frosted-glass text-[11px] font-extrabold text-[#38BDF8] flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="py-2.5 px-3 rounded-2xl glass-card text-[11px] font-extrabold text-[#38BDF8] flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Surat Ket. Bekerja
@@ -1461,10 +1466,10 @@ export default function EmployeeMobileAppPage() {
             <div className="liquid-glass rounded-3xl p-4 space-y-2 text-xs">
               <div className="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between">
                 <span className="flex items-center gap-2 font-semibold">
-                  <Smartphone className="w-4 h-4 text-[#10B981]" />
+                  <Smartphone className="w-4 h-4 text-emerald-brand" />
                   Device Binding (1 Akun = 1 HP)
                 </span>
-                <span className="text-[11px] font-mono text-[#10B981]">Aktif</span>
+                <span className="text-[11px] font-mono text-emerald-brand">Aktif</span>
               </div>
               <div className="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between">
                 <span className="flex items-center gap-2 font-semibold">
@@ -1481,7 +1486,7 @@ export default function EmployeeMobileAppPage() {
                 className="w-full liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between cursor-pointer"
               >
                 <span className="flex items-center gap-2 font-semibold">
-                  <ScanFace className="w-4 h-4 text-[#0EA5E9] dark:text-[#38BDF8]" strokeWidth={1.75} />
+                  <ScanFace className="w-4 h-4 text-cobalt-brand dark:text-[#38BDF8]" strokeWidth={1.75} />
                   iOS WebAuthn (Face ID / Touch ID)
                 </span>
                 <span className="text-[11px] font-bold text-[#38BDF8]">
@@ -1508,9 +1513,9 @@ export default function EmployeeMobileAppPage() {
         })()}
       </main>
 
-      {/* iOS 27 Frosted Glass Bottom Dock (4 Orbit Work Tabs) */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 safe-bottom px-4 pb-3 flex justify-center pointer-events-none">
-        <div className="w-full max-w-md rounded-[28px] p-1.5 grid grid-cols-4 gap-1 pointer-events-auto bg-white/82 dark:bg-[#0A1628]/86 backdrop-blur-2xl border border-white/85 dark:border-white/15 shadow-2xl">
+      {/* Stitch Floating Glass Bottom Dock */}
+      <nav className="fixed bottom-3 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
+        <div className="glass-dock w-full max-w-md rounded-2xl p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
           {[
             { id: 'HOME' as const, label: 'Home', icon: Home },
             { id: 'CALENDAR' as const, label: 'Kalender', icon: CalendarIcon },
@@ -1524,7 +1529,7 @@ export default function EmployeeMobileAppPage() {
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
                 className={`py-2 rounded-2xl flex flex-col items-center gap-0.5 text-[10px] font-bold transition cursor-pointer ${
-                  active ? 'text-[#0EA5E9] dark:text-[#38BDF8]' : 'text-slate-500 dark:text-slate-400'
+                  active ? 'text-cobalt-brand dark:text-[#38BDF8]' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={active ? 2.2 : 1.75} />
@@ -1538,7 +1543,7 @@ export default function EmployeeMobileAppPage() {
       {/* Dark Liveness Camera + Oval Guide + Review Step */}
       {cameraOpen && (
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm frosted-glass rounded-3xl p-5 space-y-4 text-white">
+          <div className="w-full max-w-sm glass-card rounded-3xl p-5 space-y-4 text-white">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Liveness Selfie Verification</h3>
               <button onClick={closeCamera} className="p-1.5 rounded-full bg-white/10 cursor-pointer">
@@ -1586,7 +1591,7 @@ export default function EmployeeMobileAppPage() {
                 <button
                   onClick={confirmAndSubmitAttendance}
                   disabled={submittingAbsen}
-                  className="flex-1 py-3 rounded-2xl bg-[#10B981] text-[#0A1628] text-xs font-black cursor-pointer"
+                  className="flex-1 py-3 rounded-2xl bg-emerald-brand text-[#0A1628] text-xs font-black cursor-pointer"
                 >
                   {submittingAbsen ? 'Memproses...' : 'Konfirmasi & Kirim'}
                 </button>
@@ -1599,7 +1604,7 @@ export default function EmployeeMobileAppPage() {
       {/* 5-Type Request Modal */}
       {reqModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#0A1628]/35 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={submitNewRequest} className="w-full max-w-md frosted-glass rounded-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+          <form onSubmit={submitNewRequest} className="w-full max-w-md glass-card rounded-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Buat Pengajuan Baru</h3>
               <button type="button" onClick={() => setReqModalOpen(false)} className="p-1.5 rounded-full liquid-glass-subtle">
@@ -1678,7 +1683,7 @@ export default function EmployeeMobileAppPage() {
                                   <span className="block text-[10px] text-slate-500 dark:text-slate-400">{opt.desc}</span>
                                 </span>
                               </span>
-                              {selected && <CheckCircle2 className="w-4 h-4 text-[#10B981]" />}
+                              {selected && <CheckCircle2 className="w-4 h-4 text-emerald-brand" />}
                             </button>
                           );
                         })}
@@ -1958,7 +1963,7 @@ export default function EmployeeMobileAppPage() {
       {/* Device Reset Modal */}
       {resetModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <form onSubmit={submitDeviceReset} className="w-full max-w-sm frosted-glass rounded-3xl p-5 space-y-3">
+          <form onSubmit={submitDeviceReset} className="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Ajukan Reset Device Binding</h3>
               <button type="button" onClick={() => setResetModalOpen(false)} className="p-1.5 rounded-full liquid-glass-subtle">

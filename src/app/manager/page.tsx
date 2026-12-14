@@ -119,10 +119,10 @@ export default function OutletManagerPage() {
 
       <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 space-y-6">
         {/* Filter Bar */}
-        <div className="liquid-glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-extrabold">Dashboard Outlet Manager</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h1 className="text-xl font-bold text-light-on-surface">Dashboard Outlet Manager</h1>
+            <p className="text-xs text-light-on-surface-variant">
               Izin, Sakit &amp; Izin Mendesak berstatus FINAL di Level 1 • Cuti &amp; Lembur diteruskan ke HR Admin.
             </p>
           </div>
@@ -130,23 +130,62 @@ export default function OutletManagerPage() {
             <select
               value={selectedOutletId}
               onChange={(e) => setSelectedOutletId(e.target.value)}
-              className="px-3.5 py-2 rounded-xl liquid-glass-subtle text-xs font-bold"
+              className="px-3.5 py-2 rounded-xl stitch-input text-xs font-semibold"
             >
-              <option value="ALL">Semua Cabang</option>
+              <option value="ALL">Semua Cabang ({outlets.length || 14})</option>
               {outlets.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name} ({o.code})
                 </option>
               ))}
             </select>
-            <button onClick={loadData} className="p-2 rounded-xl liquid-glass-subtle cursor-pointer">
-              <RefreshCw className="w-4 h-4 text-[#38BDF8]" />
+            <button onClick={loadData} className="p-2 rounded-xl btn-stitch-glass cursor-pointer text-cobalt-brand">
+              <RefreshCw className="w-4 h-4" />
             </button>
           </div>
         </div>
 
+        {/* 3 Vibrant Stitch KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-2xl p-5 bg-gradient-to-br from-cobalt-brand to-light-primary text-white shadow-lg shadow-cobalt-brand/25 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold opacity-90">Antrean Verifikasi Level 1</p>
+              <Calendar className="w-4 h-4 opacity-80" />
+            </div>
+            <div className="flex items-baseline justify-between mt-2">
+              <p className="text-3xl font-black">{filteredLeaves.length} Berkas</p>
+              <span className="text-xs font-bold opacity-90">Level 1</span>
+            </div>
+            <p className="text-[11px] opacity-85 mt-3 pt-2 border-t border-white/15">FINAL di Outlet Manager</p>
+          </div>
+
+          <div className="rounded-2xl p-5 bg-gradient-to-br from-violet-brand to-light-tertiary text-white shadow-lg shadow-violet-brand/25 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold opacity-90">Tukar Shift &amp; Lembur</p>
+              <RefreshCw className="w-4 h-4 opacity-80" />
+            </div>
+            <div className="flex items-baseline justify-between mt-2">
+              <p className="text-3xl font-black">{filteredOvertimes.length} Lembur</p>
+              <span className="text-xs font-bold opacity-90">Cabang Aktif</span>
+            </div>
+            <p className="text-[11px] opacity-85 mt-3 pt-2 border-t border-white/15">Menunggu persetujuan kru &amp; manajer</p>
+          </div>
+
+          <div className="rounded-2xl p-5 bg-gradient-to-br from-emerald-brand to-light-secondary text-white shadow-lg shadow-emerald-brand/25 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold opacity-90">Kehadiran Cabang Hari Ini</p>
+              <Check className="w-4 h-4 opacity-80" />
+            </div>
+            <div className="flex items-baseline justify-between mt-2">
+              <p className="text-3xl font-black">{branchStaff.length} Staf</p>
+              <span className="text-xs font-bold opacity-90">Live GPS</span>
+            </div>
+            <p className="text-[11px] opacity-85 mt-3 pt-2 border-t border-white/15">Terpantau GPS &amp; Wi-Fi BSSID</p>
+          </div>
+        </div>
+
         {toast && (
-          <div className="rounded-2xl p-3 bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-xs font-bold">
+          <div className="rounded-2xl p-3 bg-emerald-brand/15 border border-[#10B981]/40 text-emerald-brand text-xs font-bold">
             {toast}
           </div>
         )}
@@ -154,9 +193,9 @@ export default function OutletManagerPage() {
         {/* Approver Level 1 Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Izin, Sakit, Mendesak, Cuti */}
-          <div className="lg:col-span-2 liquid-glass rounded-3xl p-5 space-y-3">
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#38BDF8]" />
+          <div className="lg:col-span-2 glass-card rounded-2xl p-5 space-y-3">
+            <h2 className="text-sm font-bold text-light-on-surface flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-cobalt-brand" />
               Antrean Verifikasi Level 1 (Cuti / Izin / Sakit / Mendesak)
             </h2>
             {filteredLeaves.length === 0 ? (
@@ -181,13 +220,13 @@ export default function OutletManagerPage() {
                         {lv.start_date} s/d {lv.end_date} ({lv.working_days} hr) — {lv.reason}
                       </p>
                       {lv.attachment_name && (
-                        <p className="text-[11px] text-[#10B981] font-semibold">Lampiran: {lv.attachment_name}</p>
+                        <p className="text-[11px] text-emerald-brand font-semibold">Lampiran: {lv.attachment_name}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleLeaveAction(lv.id, 'APPROVE')}
-                        className="px-3 py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl btn-stitch-secondary text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" /> Setujui
                       </button>
@@ -208,7 +247,7 @@ export default function OutletManagerPage() {
           <div className="liquid-glass rounded-3xl p-5 space-y-4">
             <div className="space-y-2.5">
               <h2 className="text-sm font-bold flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#10B981]" />
+                <Clock className="w-4 h-4 text-emerald-brand" />
                 Lembur Menunggu ACC
               </h2>
               {filteredOvertimes.length === 0 ? (
@@ -225,7 +264,7 @@ export default function OutletManagerPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleOvertimeAction(ot.id, 'APPROVE')}
-                        className="flex-1 py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] font-bold cursor-pointer"
+                        className="flex-1 py-1.5 rounded-xl bg-emerald-brand text-[#0A1628] font-bold cursor-pointer"
                       >
                         ACC
                       </button>
@@ -344,7 +383,7 @@ export default function OutletManagerPage() {
               <div key={l.id} className="liquid-glass-subtle rounded-2xl p-3.5 text-xs space-y-1">
                 <div className="flex items-center justify-between font-bold">
                   <span>{l.employee_name}</span>
-                  <span className={l.is_late ? 'text-amber-400' : 'text-[#10B981]'}>
+                  <span className={l.is_late ? 'text-amber-400' : 'text-emerald-brand'}>
                     {l.is_late ? `Telat ${l.late_minutes}m` : 'Tepat Waktu'}
                   </span>
                 </div>

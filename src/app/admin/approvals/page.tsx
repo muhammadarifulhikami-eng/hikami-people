@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { PortalNavbar } from '@/components/PortalNavbar';
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminShell } from '@/components/AdminShell';
 import { exportAttendancePdf, exportPayrollExcel } from '@/lib/exportUtils';
 import {
   AttendanceLog,
@@ -127,17 +126,12 @@ export default function HrApprovalsPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <PortalNavbar hideDesktopNav subtitle="Portal 3: E-Approval Level 2, Payroll Export & Keamanan" />
-
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
-        <AdminSidebar />
-        <main className="flex-1 min-w-0 space-y-6">
+    <AdminShell pendingCount={leaves.length}>
         {/* Payroll Export Header */}
-        <div className="liquid-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg font-extrabold">E-Approval Level 2 &amp; Rekap Payroll</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h1 className="text-lg font-bold text-light-on-surface">E-Approval Level 2 &amp; Rekap Payroll</h1>
+            <p className="text-xs text-light-on-surface-variant">
               Persetujuan akhir Cuti &amp; Lembur, Reset Device Binding 1-klik, dan ekspor data siap payroll.
             </p>
           </div>
@@ -145,7 +139,7 @@ export default function HrApprovalsPage() {
             <select
               value={exportScope}
               onChange={(e) => setExportScope(e.target.value)}
-              className="px-3 py-2.5 rounded-2xl liquid-glass-subtle text-xs font-bold"
+              className="px-3 py-2 rounded-xl stitch-input text-xs font-semibold"
             >
               <option value="ALL">Semua Unit / Keseluruhan</option>
               <option value="GROUP_HO">Khusus Kantor &amp; HO</option>
@@ -174,7 +168,7 @@ export default function HrApprovalsPage() {
         </div>
 
         {toast && (
-          <div className="rounded-2xl p-3 bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-xs font-bold">
+          <div className="rounded-2xl p-3 bg-emerald-brand/15 border border-[#10B981]/40 text-emerald-brand text-xs font-bold">
             {toast}
           </div>
         )}
@@ -201,7 +195,7 @@ export default function HrApprovalsPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => approveLeaveHr(lv.id, 'APPROVE')}
-                        className="px-3 py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-emerald-brand text-[#0A1628] font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" /> ACC Final
                       </button>
@@ -294,7 +288,7 @@ export default function HrApprovalsPage() {
                       <div className="flex gap-1.5">
                         <button
                           onClick={() => reviewProfileChange(p.id, 'APPROVE')}
-                          className="px-2.5 py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] font-bold cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-emerald-brand text-[#0A1628] font-bold cursor-pointer"
                         >
                           ACC
                         </button>
@@ -312,7 +306,7 @@ export default function HrApprovalsPage() {
 
             <div className="space-y-2 pt-2 border-t border-white/10">
               <h2 className="text-sm font-bold flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-[#10B981]" />
+                <UserCheck className="w-4 h-4 text-emerald-brand" />
                 ACC Akun Baru (Join Code)
               </h2>
               {employees.filter((e) => e.account_status === 'PENDING').map((emp) => (
@@ -325,7 +319,7 @@ export default function HrApprovalsPage() {
                   </div>
                   <button
                     onClick={() => reviewEmployee(emp.id, 'ACTIVE')}
-                    className="px-3 py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-brand text-[#0A1628] font-bold cursor-pointer"
                   >
                     Aktifkan
                   </button>
@@ -343,10 +337,10 @@ export default function HrApprovalsPage() {
                   <button
                     key={pol}
                     onClick={() => changePhotoPolicy(pol)}
-                    className={`p-2 rounded-xl text-[10px] font-bold cursor-pointer ${
+                    className={`p-2 rounded-xl text-[10px] font-bold cursor-pointer transition ${
                       company?.photo_storage_policy === pol
-                        ? 'bg-[#38BDF8] text-[#0A1628]'
-                        : 'liquid-glass-subtle'
+                        ? 'bg-cobalt-brand text-white shadow-sm'
+                        : 'btn-stitch-glass text-light-on-surface'
                     }`}
                   >
                     {pol.replace(/_/g, ' ')}
@@ -362,19 +356,17 @@ export default function HrApprovalsPage() {
           <h2 className="text-sm font-bold">Audit Log Keamanan &amp; Anomali</h2>
           <div className="space-y-2">
             {auditLogs.slice(0, 8).map((a) => (
-              <div key={a.id} className="liquid-glass-subtle rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div key={a.id} className="rounded-xl bg-light-surface-container-low/70 border border-white/80 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                 <div>
-                  <span className="font-bold text-[#38BDF8]">{a.event_type}</span> — {a.description}
+                  <span className="font-mono font-bold text-cobalt-brand">{a.event_type}</span> — {a.description}
                 </div>
-                <span className="text-[10px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                <span className="text-[10px] font-mono text-light-on-surface-variant whitespace-nowrap">
                   {new Date(a.created_at).toLocaleString('id-ID')}
                 </span>
               </div>
             ))}
           </div>
         </div>
-      </main>
-      </div>
-    </div>
+    </AdminShell>
   );
 }

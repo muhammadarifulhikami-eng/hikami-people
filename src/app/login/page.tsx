@@ -260,56 +260,61 @@ function LoginContent() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Desktop Split-Screen Showcase (Hidden on Mobile) */}
-        <div className="hidden lg:flex flex-col justify-between rounded-[34px] p-8 bg-gradient-to-br from-[#0B2223] via-[#09181D] to-[#08131A] border border-white/15 text-white shadow-2xl relative overflow-hidden">
-          <div className="space-y-5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-[#34D399] text-[11px] font-bold">
+        <section
+          aria-label="Informasi Platform Hikami People"
+          className="hidden lg:flex lg:col-span-7 flex-col justify-between rounded-2xl p-8 glass-card text-light-on-surface relative overflow-hidden"
+        >
+          <div className="space-y-6">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-container text-on-emerald-container text-[11px] font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" />
               INARA GROUP • CONNECTED WORKSPACE
             </span>
 
-            <div className="space-y-2.5">
-              <h2 className="text-3xl font-black leading-tight">
+            <div className="space-y-3">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-light-on-surface">
                 Koneksikan HR, Manajer &amp; Karyawan di{' '}
-                <span className="text-[#34D399]">Hikami People</span>
+                <span className="text-light-secondary">Hikami People</span>
               </h2>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-sm text-light-on-surface-variant leading-relaxed">
                 Satu ekosistem humanis yang menyatukan presensi, jadwal kerja lintas unit, pengajuan cuti/lembur, hingga
                 kalkulasi payroll secara transparan.
               </p>
             </div>
 
-            <div className="space-y-2.5 pt-2">
+            <ul className="space-y-3 pt-1">
               {[
-                'Presensi Biometrik, Liveness & Geofencing GPS/Wi-Fi',
+                'Presensi Biometrik, Liveness & Geofencing GPS/WI-FI',
                 'E-Approval 2 Lapis untuk Cuti, Izin, Sakit & Lembur',
                 'Payroll PPh 21 TER, BPJS & Ekspor Excel Live-Formula',
               ].map((item) => (
-                <div key={item} className="flex items-center gap-2.5 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
+                <li key={item} className="flex items-center gap-3 text-[13px] font-medium text-light-on-surface">
+                  <span className="w-6 h-6 rounded-full bg-emerald-container text-on-emerald-container flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  </span>
                   <span>{item}</span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-6">
-            <div className="rounded-2xl bg-white/[0.06] backdrop-blur-md p-4 border border-white/12">
-              <p className="text-2xl font-black text-[#38BDF8]">14 Unit</p>
-              <p className="text-[11px] text-slate-300">HO, Kitchen, Gudang &amp; Outlet F&amp;B</p>
+          <div className="grid grid-cols-2 gap-4 pt-6">
+            <div className="rounded-xl bg-light-surface-container-low/70 p-4 border border-white/80">
+              <p className="text-2xl font-bold text-cobalt-brand tabular-nums">14 Unit</p>
+              <p className="text-xs text-light-on-surface-variant mt-0.5">HO, Kitchen, Gudang &amp; Outlet F&amp;B</p>
             </div>
-            <div className="rounded-2xl bg-white/[0.06] backdrop-blur-md p-4 border border-white/12">
-              <p className="text-2xl font-black text-[#10B981]">Zero-Trust</p>
-              <p className="text-[11px] text-slate-300">Anti Fake-GPS &amp; Device Binding</p>
+            <div className="rounded-xl bg-light-surface-container-low/70 p-4 border border-white/80">
+              <p className="text-2xl font-bold text-light-secondary">Zero-Trust</p>
+              <p className="text-xs text-light-on-surface-variant mt-0.5">Anti Fake-GPS &amp; Device Binding</p>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Mobile & Desktop Auth Form Column */}
-        <div className="w-full max-w-md mx-auto lg:max-w-none flex flex-col">
+        <div className="w-full max-w-md mx-auto lg:max-w-none lg:col-span-5 flex flex-col">
 
-      <div className="liquid-glass rounded-[34px] p-6 flex-1 flex flex-col justify-between gap-4">
+      <div className="glass-card rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-4">
         {/* Card Header (< Back + Title) */}
         <div className="flex items-center justify-between">
@@ -320,11 +325,16 @@ function LoginContent() {
               else if (view === 'SIGNUP_FORM') setView('SIGNUP_LOCATION');
               else setView('LOGIN');
             }}
-            className={`p-2 rounded-full liquid-glass-subtle cursor-pointer ${view === 'LOGIN' ? 'opacity-0 pointer-events-none' : ''}`}
+            className={`p-2 rounded-lg btn-stitch-glass cursor-pointer ${view === 'LOGIN' ? 'opacity-0 pointer-events-none' : ''}`}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <h1 className="text-base font-extrabold">{title}</h1>
+          <div className="text-center">
+            <h1 className="text-xl font-bold text-light-on-surface">{title}</h1>
+            {view === 'LOGIN' && (
+              <p className="text-xs text-light-on-surface-variant mt-0.5">Masuk ke ruang kerja HRIS &amp; Presensi Anda</p>
+            )}
+          </div>
           <span className="w-8" />
         </div>
 
@@ -346,52 +356,52 @@ function LoginContent() {
         )}
 
         {view === 'LOGIN' && (
-          <form onSubmit={handleLogin} className="space-y-3">
+          <form onSubmit={handleLogin} className="space-y-3.5">
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 ml-1">User ID / NIK</label>
-              <div className="mt-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl liquid-glass-subtle border border-transparent focus-within:border-[#10B981]/60 focus-within:ring-2 focus-within:ring-[#10B981]/20 transition">
-                <User className="w-4 h-4 text-[#10B981] shrink-0" />
+              <label className="text-xs font-semibold text-light-on-surface ml-0.5">User ID / NIK</label>
+              <div className="mt-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg stitch-input focus-within:border-cobalt-brand transition">
+                <User className="w-4 h-4 text-light-on-surface-variant shrink-0" />
                 <input
                   value={nik}
                   onChange={(e) => setNik(e.target.value)}
                   required
                   placeholder="Masukkan User ID / NIK"
-                  className="w-full bg-transparent text-xs font-bold focus:outline-none"
+                  className="w-full bg-transparent text-xs font-medium text-light-on-surface focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 ml-1">Company Code</label>
-              <div className="mt-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl liquid-glass-subtle border border-transparent focus-within:border-[#10B981]/60 focus-within:ring-2 focus-within:ring-[#10B981]/20 transition">
-                <Building2 className="w-4 h-4 text-[#10B981] shrink-0" />
+              <label className="text-xs font-semibold text-light-on-surface ml-0.5">Company Code</label>
+              <div className="mt-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg stitch-input focus-within:border-cobalt-brand transition">
+                <Building2 className="w-4 h-4 text-light-on-surface-variant shrink-0" />
                 <input
                   value={companyCode}
                   onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
                   required
                   placeholder="INARA-2026"
-                  className="w-full bg-transparent text-xs font-bold focus:outline-none"
+                  className="w-full bg-transparent text-xs font-mono font-medium text-light-on-surface focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 ml-1">Password / PIN</label>
-              <div className="mt-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl liquid-glass-subtle border border-transparent focus-within:border-[#10B981]/60 focus-within:ring-2 focus-within:ring-[#10B981]/20 transition">
-                <Lock className="w-4 h-4 text-[#10B981] shrink-0" />
+              <label className="text-xs font-semibold text-light-on-surface ml-0.5">Password / PIN</label>
+              <div className="mt-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg stitch-input focus-within:border-cobalt-brand transition">
+                <Lock className="w-4 h-4 text-light-on-surface-variant shrink-0" />
                 <input
                   type={showPin ? 'text' : 'password'}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   required
                   placeholder="Masukkan Password / PIN"
-                  className="w-full bg-transparent text-xs font-bold focus:outline-none"
+                  className="w-full bg-transparent text-xs font-medium text-light-on-surface focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPin((v) => !v)}
                   aria-label="Toggle Password Visibility"
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
                 >
                   {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -401,22 +411,22 @@ function LoginContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#10B981] via-[#14B8A6] to-[#0EA5E9] text-white font-extrabold text-sm shadow-lg shadow-[#10B981]/20 hover:opacity-95 transition cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-lg btn-stitch-primary font-semibold text-sm transition cursor-pointer flex items-center justify-center gap-2"
             >
               {loading ? 'Memverifikasi...' : 'Masuk ke Aplikasi'}
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-light-on-surface-variant pt-1">
               <span>Belum punya akun?</span>
               <button
                 type="button"
                 onClick={() => setView('SIGNUP_LOCATION')}
-                className="font-extrabold text-[#0EA5E9] dark:text-[#38BDF8] cursor-pointer"
+                className="font-semibold text-cobalt-brand hover:underline cursor-pointer"
               >
                 Sign Up Karyawan
               </button>
-              <span>•</span>
+              <span>·</span>
               <button
                 type="button"
                 onClick={() => {
@@ -424,7 +434,7 @@ function LoginContent() {
                   setStatusMsg(null);
                   setView('COMPANY_SIGNUP');
                 }}
-                className="font-extrabold text-[#10B981] cursor-pointer"
+                className="font-semibold text-light-secondary hover:underline cursor-pointer"
               >
                 Daftar Perusahaan
               </button>

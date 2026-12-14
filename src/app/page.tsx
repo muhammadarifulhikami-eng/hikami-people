@@ -97,26 +97,16 @@ const PORTAL_CARDS = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden text-white bg-gradient-to-br from-[#071516] via-[#060E14] to-[#07191D]">
-      {/* Signature Dark Brand Atmospheric Glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed -top-28 left-1/3 w-[560px] h-[560px] rounded-full bg-[#10B981]/20 blur-[140px]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed bottom-0 right-1/4 w-[480px] h-[480px] rounded-full bg-[#0EA5E9]/15 blur-[130px]"
-      />
-
-      <PortalNavbar subtitle="Connecting People" hideThemeToggle variant="dark" />
+    <div className="min-h-screen flex flex-col relative overflow-hidden text-light-on-surface liquid-mesh-bg">
+      <PortalNavbar subtitle="Connecting People" />
 
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
         <div className="w-full max-w-3xl mx-auto text-center space-y-5">
           {/* Glowing App Icon Squircle */}
           <div className="flex justify-center">
             <div className="relative group">
-              <div className="absolute -inset-2.5 rounded-[32px] bg-gradient-to-br from-[#10B981]/45 via-[#38BDF8]/25 to-transparent blur-xl opacity-80 group-hover:opacity-100 transition" />
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-[26px] bg-white/[0.06] backdrop-blur-2xl border border-white/20 shadow-2xl p-4 flex items-center justify-center overflow-hidden">
+              <div className="absolute -inset-2.5 rounded-[32px] bg-gradient-to-br from-cobalt-brand/25 via-emerald-brand/20 to-transparent blur-xl opacity-80 group-hover:opacity-100 transition" />
+              <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-[26px] frosted-glass p-4 flex items-center justify-center overflow-hidden">
                 <img
                   src="/brand/hikami-h-transparent.png"
                   alt="Hikami People Icon"
@@ -128,7 +118,7 @@ export default function HomePage() {
 
           {/* Subtitle Pill */}
           <div className="flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/[0.07] backdrop-blur-xl border border-white/15 text-[11px] font-semibold tracking-wide text-slate-200 shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-indigo-container border border-white/90 text-[11px] font-semibold tracking-wide text-cobalt-brand shadow-sm">
               Zero-Trust HRIS &amp; Attendance
             </span>
           </div>
@@ -142,16 +132,16 @@ export default function HomePage() {
                 className="h-12 sm:h-14 w-auto object-contain"
               />
             </div>
-            <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white pt-1">
+            <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-light-on-surface pt-1">
               Pusat Kerja Terpadu untuk Seluruh Organisasi Anda.
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-light-on-surface-variant max-w-lg mx-auto leading-relaxed">
               Menyatukan HR, Manager, dan Karyawan dalam satu ekosistem tangguh. Rasakan kemudahan mengelola kehadiran
               dan payroll dengan sistem Zero-Trust yang andal.
             </p>
           </div>
 
-          {/* 3 Dark Glass Portal Cards */}
+          {/* 3 Liquid Glass Portal Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 max-w-2xl mx-auto">
             {PORTAL_CARDS.map((card) => {
               const Art = card.Art;
@@ -159,12 +149,12 @@ export default function HomePage() {
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="group rounded-3xl p-4 sm:p-5 bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-2xl border border-white/15 hover:border-[#10B981]/50 shadow-xl hover:-translate-y-0.5 transition-all flex flex-col items-center gap-2.5"
+                  className="group rounded-3xl p-4 sm:p-5 frosted-glass hover:border-cobalt-brand/40 hover:-translate-y-0.5 transition-all flex flex-col items-center gap-2.5"
                 >
                   <div className="group-hover:scale-105 transition-transform">
                     <Art />
                   </div>
-                  <span className="text-xs sm:text-sm font-bold text-white">
+                  <span className="text-xs sm:text-sm font-bold text-light-on-surface">
                     {card.label}
                   </span>
                 </Link>
@@ -176,14 +166,14 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
             <Link
               href="/login"
-              className="w-full sm:w-auto min-w-[215px] px-7 py-3.5 rounded-full bg-gradient-to-r from-[#10B981] via-[#14B8A6] to-[#0EA5E9] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-[#10B981]/25 hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-w-[215px] px-7 py-3.5 rounded-full bg-cobalt-brand text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-cobalt-brand/25 hover:scale-[1.02] active:scale-[0.99] transition flex items-center justify-center gap-2"
             >
               Masuk Sekarang
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/login?view=signup"
-              className="w-full sm:w-auto min-w-[225px] px-7 py-3.5 rounded-full bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-xl border border-white/25 text-white text-xs sm:text-sm font-bold shadow-sm hover:scale-[1.02] transition flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto min-w-[225px] px-7 py-3.5 rounded-full frosted-glass text-light-on-surface text-xs sm:text-sm font-bold shadow-sm hover:scale-[1.02] transition flex items-center justify-center gap-1.5"
             >
               Kemitraan Baru / Register
               <ArrowUpRight className="w-4 h-4" />
@@ -191,13 +181,13 @@ export default function HomePage() {
           </div>
 
           {/* Join Code Hint */}
-          <p className="text-[11px] font-medium text-slate-400">
+          <p className="text-[11px] font-medium text-light-on-surface-variant">
             Masuk dengan NIK / Join Code Perusahaan
           </p>
 
           {/* Bottom Trust Strip with Apple & Android Icons */}
-          <div className="pt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+          <div className="pt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-light-on-surface-variant">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-brand" />
             <span>Keamanan Zero-Trust</span>
             <span>•</span>
             <span>iOS Friendly PWA</span>

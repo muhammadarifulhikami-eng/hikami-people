@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { PortalNavbar } from '@/components/PortalNavbar';
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminShell } from '@/components/AdminShell';
 import { Employee, Outlet, TimezoneId } from '@/types/hikami';
 import {
   Building2,
@@ -211,14 +210,9 @@ export default function DynamicOutletsPage() {
   const archivedOutlets = outlets.filter((o) => !o.is_active);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <PortalNavbar hideDesktopNav subtitle="Portal 4: Super Admin & Manajemen Outlet Dinamis" />
-
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
-        <AdminSidebar unitCount={activeOutlets.length} staffCount={employees.filter((e) => e.role === 'EMPLOYEE').length} />
-        <main className="flex-1 min-w-0 space-y-6">
+    <AdminShell unitCount={activeOutlets.length || 14} staffCount={employees.filter((e) => e.role === 'EMPLOYEE').length || 71}>
         {toast && (
-          <div className="rounded-2xl p-3 bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-xs font-bold">
+          <div className="rounded-xl p-3 bg-emerald-container text-on-emerald-container text-xs font-bold">
             {toast}
           </div>
         )}
@@ -298,7 +292,7 @@ export default function DynamicOutletsPage() {
             {/* Interactive Google Maps Pinpoint + Geofence Radius Slider */}
             <div className="liquid-glass-subtle rounded-2xl p-3 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="flex items-center gap-1 text-[#10B981]">
+                <span className="flex items-center gap-1 text-emerald-brand">
                   <MapPin className="w-3.5 h-3.5" />
                   Google Maps Pinpoint
                 </span>
@@ -306,7 +300,7 @@ export default function DynamicOutletsPage() {
                   type="button"
                   onClick={() => setPinMode((v) => !v)}
                   className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${
-                    pinMode ? 'bg-[#0EA5E9] text-white' : 'liquid-glass'
+                    pinMode ? 'bg-cobalt-brand text-white' : 'liquid-glass'
                   }`}
                 >
                   {pinMode ? 'Mode Pinpoint: AKTIF' : 'Mode Geser Peta'}
@@ -357,7 +351,7 @@ export default function DynamicOutletsPage() {
                       setPinMode(false);
                       setPlaceSuggestions([]);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#0EA5E9] text-white text-[11px] font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-cobalt-brand text-white text-[11px] font-bold cursor-pointer"
                   >
                     {searchingPlaces ? '...' : 'Cari'}
                   </button>
@@ -381,7 +375,7 @@ export default function DynamicOutletsPage() {
                         }}
                         className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#38BDF8]/20 transition cursor-pointer flex items-start gap-2"
                       >
-                        <MapPin className="w-3.5 h-3.5 text-[#0EA5E9] shrink-0 mt-0.5" />
+                        <MapPin className="w-3.5 h-3.5 text-cobalt-brand shrink-0 mt-0.5" />
                         <div className="min-w-0">
                           <p className="text-[11px] font-bold truncate">{s.label}</p>
                           <p className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
@@ -438,7 +432,7 @@ export default function DynamicOutletsPage() {
                     className="absolute inset-0 cursor-crosshair flex items-center justify-center bg-transparent"
                   >
                     <div
-                      className="rounded-full bg-[#0EA5E9]/20 border-2 border-[#0EA5E9] flex items-center justify-center pointer-events-none"
+                      className="rounded-full bg-cobalt-brand/20 border-2 border-cobalt-brand flex items-center justify-center pointer-events-none"
                       style={{ width: `${Math.max(30, Math.min(110, radius / 1.5))}px`, height: `${Math.max(30, Math.min(110, radius / 1.5))}px` }}
                     >
                       <MapPin className="w-5 h-5 text-rose-500 drop-shadow" />
@@ -491,7 +485,7 @@ export default function DynamicOutletsPage() {
                         notify('Koordinat GPS perangkat saat ini berhasil diambil.');
                       });
                     }}
-                    className="text-[#0EA5E9] font-bold cursor-pointer"
+                    className="text-cobalt-brand font-bold cursor-pointer"
                   >
                     Ambil GPS Saat Ini
                   </button>
@@ -519,7 +513,7 @@ export default function DynamicOutletsPage() {
                       onClick={() => setRadius(preset)}
                       className={`flex-1 py-1 rounded-xl text-[10px] font-bold transition cursor-pointer ${
                         radius === preset
-                          ? 'bg-[#0EA5E9] text-white shadow-sm'
+                          ? 'bg-cobalt-brand text-white shadow-sm'
                           : 'liquid-glass-subtle hover:border-[#38BDF8]'
                       }`}
                     >
@@ -599,7 +593,7 @@ export default function DynamicOutletsPage() {
                     <div className="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between">
                       <div>
                         <p className="text-[10px] text-slate-600 dark:text-slate-400">Outlet Join Code ({staffCount} Staf)</p>
-                        <p className="text-sm font-mono font-black text-[#10B981]">{o.join_code}</p>
+                        <p className="text-sm font-mono font-black text-emerald-brand">{o.join_code}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <button
@@ -625,7 +619,7 @@ export default function DynamicOutletsPage() {
                           title={o.join_code_active ? 'Kunci Join Code' : 'Aktifkan Join Code'}
                         >
                           {o.join_code_active ? (
-                            <Unlock className="w-3.5 h-3.5 text-[#10B981]" />
+                            <Unlock className="w-3.5 h-3.5 text-emerald-brand" />
                           ) : (
                             <Lock className="w-3.5 h-3.5 text-rose-400" />
                           )}
@@ -671,8 +665,6 @@ export default function DynamicOutletsPage() {
             )}
           </div>
         </div>
-      </main>
-      </div>
 
       {/* 4-Stage Soft Delete Modal */}
       {deleteTarget && (
@@ -742,6 +734,6 @@ export default function DynamicOutletsPage() {
           </form>
         </div>
       )}
-    </div>
+    </AdminShell>
   );
 }

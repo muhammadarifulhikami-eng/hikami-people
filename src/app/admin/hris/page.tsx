@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { PortalNavbar } from '@/components/PortalNavbar';
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminShell } from '@/components/AdminShell';
 import { downloadForm1721A1Pdf, downloadPayslipPdf } from '@/lib/exportUtils';
 import { PayrollSlip } from '@/lib/payrollEngine';
 import {
@@ -190,14 +189,21 @@ export default function HrAdminHrisSuitePage() {
   const totalBpjs = slips.reduce((s, x) => s + x.bpjsKesCompany + x.bpjsTkCompany, 0);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <PortalNavbar hideDesktopNav subtitle="HRIS Enterprise Suite — Payroll, PPh 21 TER, Core HR, Finance & Talent" />
+    <AdminShell staffCount={employees.length || 71}>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-container text-cobalt-brand flex items-center justify-center shrink-0">
+            <Banknote className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-light-on-surface tracking-tight">HRIS &amp; PPh 21</h1>
+            <p className="text-xs text-light-on-surface-variant">
+              Enterprise Suite — Payroll, PPh 21 TER, Core HR, Kontrak, Aset &amp; Talent
+            </p>
+          </div>
+        </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
-        <AdminSidebar />
-        <main className="flex-1 min-w-0 space-y-5">
-        {/* Tabs */}
-        <div className="frosted-glass rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        {/* Horizontal Icon Tabs */}
+        <div className="flex items-center gap-5 border-b border-light-outline-variant/70 px-1 overflow-x-auto">
           {[
             { id: 'PAYROLL' as const, label: 'Payroll, PPh 21 & BPJS', icon: Banknote },
             { id: 'CORE_HR' as const, label: 'Core HR, Kontrak & Aset', icon: Users },
@@ -209,8 +215,10 @@ export default function HrAdminHrisSuitePage() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition ${
-                  tab === t.id ? 'bg-[#38BDF8] text-[#0A1628]' : 'text-slate-500 dark:text-slate-300'
+                className={`pb-3 text-xs font-semibold flex items-center gap-1.5 cursor-pointer border-b-2 transition whitespace-nowrap ${
+                  tab === t.id
+                    ? 'border-cobalt-brand text-cobalt-brand'
+                    : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -221,7 +229,7 @@ export default function HrAdminHrisSuitePage() {
         </div>
 
         {toast && (
-          <div className="rounded-2xl p-3 bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-xs font-bold">
+          <div className="rounded-2xl p-3 bg-emerald-brand/15 border border-[#10B981]/40 text-emerald-brand text-xs font-bold">
             {toast}
           </div>
         )}
@@ -246,7 +254,7 @@ export default function HrAdminHrisSuitePage() {
                 {slips.length > 0 && (
                   <button
                     onClick={() => notify('Batch transfer bank (BCA/Mandiri/BRI/BNI) & Slip Gaji PDF terkirim ke HP staf!')}
-                    className="px-4 py-2.5 rounded-2xl frosted-glass text-xs font-bold text-[#10B981] cursor-pointer"
+                    className="px-4 py-2.5 rounded-2xl glass-card text-xs font-bold text-emerald-brand cursor-pointer"
                   >
                     Disbursement Massal →
                   </button>
@@ -259,7 +267,7 @@ export default function HrAdminHrisSuitePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="liquid-glass rounded-2xl p-4">
                     <p className="text-xs text-slate-600 dark:text-slate-400">Total Net Take-Home Pay</p>
-                    <p className="text-xl font-black text-[#10B981]">Rp {totalNet.toLocaleString('id-ID')}</p>
+                    <p className="text-xl font-black text-emerald-brand">Rp {totalNet.toLocaleString('id-ID')}</p>
                   </div>
                   <div className="liquid-glass rounded-2xl p-4">
                     <p className="text-xs text-slate-600 dark:text-slate-400">Total PPh 21 (TER PP 58/2023)</p>
@@ -275,7 +283,7 @@ export default function HrAdminHrisSuitePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-bold">
                       Slip Gaji Karyawan ({slips.length} Staf) •{' '}
-                      <span className="text-[#10B981]">{slips.filter((s) => paidIds.includes(s.employeeId)).length} Dibayar</span>
+                      <span className="text-emerald-brand">{slips.filter((s) => paidIds.includes(s.employeeId)).length} Dibayar</span>
                       {' / '}
                       <span className="text-rose-500">{slips.filter((s) => !paidIds.includes(s.employeeId)).length} Belum</span>
                     </h2>
@@ -283,7 +291,7 @@ export default function HrAdminHrisSuitePage() {
                       {selectedPayIds.length > 0 && (
                         <button
                           onClick={() => markPaid(selectedPayIds)}
-                          className="px-3 py-1.5 rounded-xl bg-[#10B981] text-white text-[11px] font-extrabold cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-emerald-brand text-white text-[11px] font-extrabold cursor-pointer"
                         >
                           Tandai Dibayar ({selectedPayIds.length})
                         </button>
@@ -364,12 +372,12 @@ export default function HrAdminHrisSuitePage() {
                           <td className="py-2.5 pr-3">
                             Rp {(s.bpjsKesEmployee + s.bpjsTkEmployee).toLocaleString('id-ID')}
                           </td>
-                          <td className="py-2.5 pr-3 font-black text-[#10B981]">
+                          <td className="py-2.5 pr-3 font-black text-emerald-brand">
                             Rp {s.netTakeHomePay.toLocaleString('id-ID')}
                           </td>
                           <td className="py-2.5 pr-3">
                             {isPaid ? (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981] text-[10px] font-extrabold">
+                              <span className="px-2.5 py-0.5 rounded-full bg-emerald-brand/15 text-emerald-brand text-[10px] font-extrabold">
                                 Dibayar
                               </span>
                             ) : (
@@ -390,7 +398,7 @@ export default function HrAdminHrisSuitePage() {
                             </button>
                             <button
                               onClick={() => downloadForm1721A1Pdf(s)}
-                              className="text-[#10B981] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="text-emerald-brand font-bold inline-flex items-center gap-1 cursor-pointer"
                             >
                               <FileText className="w-3.5 h-3.5" /> 1721-A1
                             </button>
@@ -419,7 +427,7 @@ export default function HrAdminHrisSuitePage() {
               <button
                 type="button"
                 onClick={() => setCoreView(coreView === 'ORG' ? 'LIST' : 'ORG')}
-                className="px-3.5 py-1.5 rounded-xl bg-[#10B981]/15 text-[#10B981] text-[11px] font-extrabold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-brand/15 text-emerald-brand text-[11px] font-extrabold cursor-pointer"
               >
                 {coreView === 'ORG' ? 'Sembunyikan Bagan' : 'Tampilkan Bagan'}
               </button>
@@ -436,7 +444,7 @@ export default function HrAdminHrisSuitePage() {
                           className={`rounded-2xl px-4 py-2.5 text-center text-xs border ${
                             e.role === 'PLATFORM_OWNER'
                               ? 'bg-amber-500/15 border-amber-500/40'
-                              : 'bg-[#0EA5E9]/15 border-[#0EA5E9]/40'
+                              : 'bg-cobalt-brand/15 border-cobalt-brand/40'
                           }`}
                         >
                           <p className="font-extrabold">{e.full_name}</p>
@@ -454,7 +462,7 @@ export default function HrAdminHrisSuitePage() {
                         <div
                           key={o.id}
                           className={`rounded-2xl p-3 space-y-2 border text-xs ${
-                            isHo ? 'bg-violet-500/10 border-violet-500/30' : 'bg-[#10B981]/10 border-[#10B981]/30'
+                            isHo ? 'bg-violet-500/10 border-violet-500/30' : 'bg-emerald-brand/10 border-[#10B981]/30'
                           }`}
                         >
                           <p className="font-extrabold truncate">{o.code}</p>
@@ -462,7 +470,7 @@ export default function HrAdminHrisSuitePage() {
                           <p className="text-[11px]">
                             Manager: <strong>{mgr ? mgr.full_name : '—'}</strong>
                           </p>
-                          <p className="text-[11px] font-bold text-[#0EA5E9]">{crew.length} Kru</p>
+                          <p className="text-[11px] font-bold text-cobalt-brand">{crew.length} Kru</p>
                         </div>
                       );
                     })}
@@ -517,7 +525,7 @@ export default function HrAdminHrisSuitePage() {
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           e.contract_type === 'PKWTT'
-                            ? 'bg-[#10B981]/20 text-[#10B981]'
+                            ? 'bg-emerald-brand/20 text-emerald-brand'
                             : 'bg-amber-500/20 text-amber-400'
                         }`}
                       >
@@ -531,7 +539,7 @@ export default function HrAdminHrisSuitePage() {
             {/* Asset Management & Onboarding Checklist */}
             <div className="liquid-glass rounded-3xl p-5 space-y-4">
               <h2 className="text-sm font-bold flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#10B981]" />
+                <Briefcase className="w-4 h-4 text-emerald-brand" />
                 Asset Management &amp; Onboarding/Offboarding
               </h2>
               <div className="space-y-2">
@@ -558,7 +566,7 @@ export default function HrAdminHrisSuitePage() {
                     className="w-full liquid-glass-subtle rounded-2xl p-2.5 flex items-center gap-2.5 text-left text-xs cursor-pointer"
                   >
                     {t.completed ? (
-                      <CheckSquare className="w-4 h-4 text-[#10B981] shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-emerald-brand shrink-0" />
                     ) : (
                       <Square className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" />
                     )}
@@ -590,7 +598,7 @@ export default function HrAdminHrisSuitePage() {
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => reviewReimbursement(r.id, 'APPROVED')}
-                        className="p-1.5 rounded-xl bg-[#10B981] text-[#0A1628] cursor-pointer"
+                        className="p-1.5 rounded-xl bg-emerald-brand text-[#0A1628] cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -602,7 +610,7 @@ export default function HrAdminHrisSuitePage() {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[10px] font-bold text-[#10B981]">{r.status}</span>
+                    <span className="text-[10px] font-bold text-emerald-brand">{r.status}</span>
                   )}
                 </div>
               ))}
@@ -624,7 +632,7 @@ export default function HrAdminHrisSuitePage() {
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => reviewAdvance(a.id, 'APPROVED')}
-                        className="p-1.5 rounded-xl bg-[#10B981] text-[#0A1628] cursor-pointer"
+                        className="p-1.5 rounded-xl bg-emerald-brand text-[#0A1628] cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -636,7 +644,7 @@ export default function HrAdminHrisSuitePage() {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[10px] font-bold text-[#10B981]">{a.status}</span>
+                    <span className="text-[10px] font-bold text-emerald-brand">{a.status}</span>
                   )}
                 </div>
               ))}
@@ -656,7 +664,7 @@ export default function HrAdminHrisSuitePage() {
                 <div key={rv.id} className="liquid-glass-subtle rounded-2xl p-3 text-xs space-y-1">
                   <div className="flex justify-between font-bold">
                     <span>{rv.employee_name}</span>
-                    <span className="text-[#10B981]">Grade {rv.calibration_grade}</span>
+                    <span className="text-emerald-brand">Grade {rv.calibration_grade}</span>
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-400">
                     KPI {rv.kpi_score}% • OKR {rv.okr_progress}% • 360° {rv.peer_360_score}%
@@ -668,7 +676,7 @@ export default function HrAdminHrisSuitePage() {
             {/* ATS Recruitment */}
             <div className="liquid-glass rounded-3xl p-5 space-y-3">
               <h2 className="text-sm font-bold flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-[#10B981]" />
+                <UserPlus className="w-4 h-4 text-emerald-brand" />
                 Recruitment ATS Pipeline
               </h2>
               {applicants.map((ap) => (
@@ -682,7 +690,7 @@ export default function HrAdminHrisSuitePage() {
                   {ap.stage !== 'HIRED' && (
                     <button
                       onClick={() => updateApplicant(ap.id, 'HIRED')}
-                      className="w-full py-1.5 rounded-xl bg-[#10B981] text-[#0A1628] font-bold cursor-pointer"
+                      className="w-full py-1.5 rounded-xl bg-emerald-brand text-[#0A1628] font-bold cursor-pointer"
                     >
                       Terima &amp; Jadikan Karyawan Aktif
                     </button>
@@ -720,15 +728,13 @@ export default function HrAdminHrisSuitePage() {
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-[#38BDF8] text-[#0A1628] text-xs font-extrabold cursor-pointer"
+                className="w-full py-2.5 rounded-xl btn-stitch-primary text-xs font-semibold cursor-pointer"
               >
                 Publikasikan ({announcements.length} aktif)
               </button>
             </form>
           </div>
         )}
-      </main>
-      </div>
-    </div>
+    </AdminShell>
   );
 }

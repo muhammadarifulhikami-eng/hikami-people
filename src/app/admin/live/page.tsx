@@ -2,12 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { PortalNavbar } from '@/components/PortalNavbar';
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminShell } from '@/components/AdminShell';
 import { exportPayrollExcel } from '@/lib/exportUtils';
 import { AttendanceLog, Employee, LeaveRequest, Outlet, OvertimeRequest, JobApplicant } from '@/types/hikami';
 import {
   AlertTriangle,
+  Briefcase,
   Building2,
   Calendar,
   CheckCircle2,
@@ -165,48 +165,54 @@ export default function HrLiveCommandPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <PortalNavbar hideDesktopNav subtitle="Dashboard HR Inara Group — Executive Analytics & Database Karyawan" />
-
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
-        <AdminSidebar unitCount={outlets.length} staffCount={employees.filter((e) => e.role === 'EMPLOYEE').length} />
-
-        {/* Main Content */}
-        <main className="flex-1 min-w-0 space-y-5">
-          {/* Top Greeting Bar */}
-          <div className="frosted-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-extrabold">Selamat Datang, Usna</h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Rekap kehadiran, keterlambatan, lembur, izin, cuti, dan database {activeStaff.length} karyawan Inara Group.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={selectedOutletId}
-                onChange={(e) => setSelectedOutletId(e.target.value)}
-                className="px-3 py-2 rounded-xl liquid-glass-subtle text-xs font-bold"
-              >
-                <option value="ALL">Semua Unit / Keseluruhan ({outlets.length})</option>
-                <option value="GROUP_HO">Khusus Kantor &amp; HO</option>
-                <option value="GROUP_OUTLET">Khusus Semua Outlet F&amp;B</option>
-                {outlets.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.code} — {o.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={() => void exportPayrollExcel(logs, overtimes, leaves, employees, outlets, selectedOutletId)}
-                className="px-4 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" /> Export Excel
-              </button>
-              <button onClick={loadData} className="p-2 rounded-xl liquid-glass-subtle cursor-pointer">
-                <RefreshCw className="w-4 h-4 text-[#0EA5E9]" />
-              </button>
-            </div>
+    <AdminShell
+      unitCount={outlets.length || 14}
+      staffCount={employees.filter((e) => e.role === 'EMPLOYEE').length || 71}
+      pendingCount={pendingLeaves}
+    >
+      {/* Top Page Title & Actions Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-container text-cobalt-brand flex items-center justify-center shrink-0">
+            <LayoutDashboard className="w-5 h-5" />
           </div>
+          <div>
+            <h1 className="text-xl font-bold text-light-on-surface tracking-tight">Dashboard HR</h1>
+            <p className="text-xs text-light-on-surface-variant">
+              Selamat datang kembali, Usna — Rekap kehadiran, lembur &amp; payroll {outlets.length || 14} unit Inara Group
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedOutletId}
+            onChange={(e) => setSelectedOutletId(e.target.value)}
+            className="px-3.5 py-2 rounded-xl stitch-input text-xs font-semibold text-light-on-surface"
+          >
+            <option value="ALL">Semua Unit ({outlets.length || 14})</option>
+            <option value="GROUP_HO">Khusus Kantor &amp; HO</option>
+            <option value="GROUP_OUTLET">Khusus Semua Outlet F&amp;B</option>
+            {outlets.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.code} — {o.name}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => void exportPayrollExcel(logs, overtimes, leaves, employees, outlets, selectedOutletId)}
+            className="px-4 py-2 rounded-xl btn-stitch-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" /> Ekspor Excel
+          </button>
+          <button
+            onClick={loadData}
+            aria-label="Muat Ulang Data"
+            className="p-2 rounded-xl btn-stitch-glass cursor-pointer text-cobalt-brand"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
 
           {/* View Switcher (Desktop & Mobile) */}
           <div className="grid grid-cols-3 gap-1.5 frosted-glass rounded-2xl p-1 max-w-md">
@@ -219,7 +225,7 @@ export default function HrLiveCommandPage() {
                 key={v.id}
                 onClick={() => setActiveSubView(v.id)}
                 className={`py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                  activeSubView === v.id ? 'bg-[#0EA5E9] text-white' : ''
+                  activeSubView === v.id ? 'bg-cobalt-brand text-white' : ''
                 }`}
               >
                 {v.label}
@@ -227,33 +233,50 @@ export default function HrLiveCommandPage() {
             ))}
           </div>
 
-          {/* 4 Executive KPI Cards (Kerjasa Style) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="rounded-3xl p-4 bg-gradient-to-br from-[#38BDF8] to-[#0EA5E9] text-white shadow-md">
-              <p className="text-xs font-semibold opacity-90">Total Karyawan</p>
-              <p className="text-2xl font-black mt-1">{activeStaff.length} Orang</p>
-              <p className="text-[11px] opacity-90 mt-1">{outlets.length} Unit Operasional</p>
+          {/* 3 Vibrant Stitch KPI Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-cobalt-brand to-light-primary text-white shadow-lg shadow-cobalt-brand/25 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold opacity-90">Total Karyawan</p>
+                <Users className="w-4 h-4 opacity-80" />
+              </div>
+              <div className="flex items-baseline justify-between mt-2">
+                <p className="text-3xl font-black">{activeStaff.length} Orang</p>
+                <span className="text-xs font-bold opacity-90">{attendanceRate}% Hadir</span>
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-white/15 text-[11px]">
+                <span className="opacity-90">{outlets.length} Unit Operasional Aktif</span>
+                <Link href="/admin/hris" className="font-bold hover:underline">Kelola →</Link>
+              </div>
             </div>
-            <div className="liquid-glass rounded-3xl p-4">
-              <p className="text-xs text-slate-600 dark:text-slate-400">Tingkat Kehadiran</p>
-              <p className="text-2xl font-black text-[#10B981] mt-1">{attendanceRate}%</p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-                {attendanceRate >= 95 ? 'Target 95% tercapai' : 'Target minimal 95%'}
-              </p>
+
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-violet-brand to-light-tertiary text-white shadow-lg shadow-violet-brand/25 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold opacity-90">Pelamar &amp; Rekrutmen</p>
+                <Briefcase className="w-4 h-4 opacity-80" />
+              </div>
+              <div className="flex items-baseline justify-between mt-2">
+                <p className="text-3xl font-black">{applicants.length} Pelamar</p>
+                <span className="text-xs font-bold opacity-90">10 Lowongan</span>
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-white/15 text-[11px]">
+                <span className="opacity-90">{pendingLeaves} Jadwal &amp; Pengajuan</span>
+                <Link href="/admin/recruitment" className="font-bold hover:underline">Pipeline →</Link>
+              </div>
             </div>
-            <div className="liquid-glass rounded-3xl p-4">
-              <p className="text-xs text-slate-600 dark:text-slate-400">Terlambat / Anomali</p>
-              <p className="text-2xl font-black text-amber-500 mt-1">
-                {totalLate} / {totalAnomalies}
-              </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Audit Zero-Trust aktif</p>
-            </div>
-            <div className="liquid-glass rounded-3xl p-4">
-              <p className="text-xs text-slate-600 dark:text-slate-400">Cuti / Izin / Lembur</p>
-              <p className="text-2xl font-black text-[#0EA5E9] mt-1">
-                {leaves.length + overtimes.length}
-              </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">{pendingLeaves} menunggu ACC</p>
+
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-emerald-brand to-light-secondary text-white shadow-lg shadow-emerald-brand/25 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold opacity-90">Estimasi Payroll</p>
+                <FileSpreadsheet className="w-4 h-4 opacity-80" />
+              </div>
+              <div className="mt-2">
+                <p className="text-3xl font-black">Rp 342.850.000</p>
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-white/15 text-[11px]">
+                <span className="opacity-90">PPh 21 TER &amp; BPJS • {totalLate} Telat / {totalAnomalies} Anomali</span>
+                <Link href="/admin/approvals" className="font-bold hover:underline">ACC →</Link>
+              </div>
             </div>
           </div>
 
@@ -272,12 +295,12 @@ export default function HrLiveCommandPage() {
                     </div>
                     <div className="flex items-center gap-3 text-[11px] font-bold">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-[#0EA5E9]" /> Reguler
+                        <span className="w-2.5 h-2.5 rounded-full bg-cobalt-brand" /> Reguler
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-amber-500" /> Lembur
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-warning" /> Lembur
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981]">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-container text-on-emerald-container">
                         AVG {avgDailyHours}j
                       </span>
                     </div>
@@ -297,16 +320,16 @@ export default function HrLiveCommandPage() {
                       const otH = Math.max(6, Math.round((col.otHours / maxChartHours) * 136));
                       return (
                         <div key={col.day} className="flex flex-col items-center gap-1.5 h-full justify-end z-10">
-                          <div className="w-full max-w-[36px] flex flex-col justify-end rounded-t-xl overflow-hidden shadow-sm">
+                          <div className="w-full max-w-[32px] flex flex-col justify-end rounded-t-lg overflow-hidden shadow-sm">
                             <div
                               style={{ height: `${otH}px` }}
                               title={`Lembur: ${col.otHours} jam`}
-                              className="w-full bg-gradient-to-t from-amber-500 to-rose-400"
+                              className="w-full bg-amber-warning"
                             />
                             <div
                               style={{ height: `${regH}px` }}
                               title={`Reguler: ${col.regHours} jam`}
-                              className="w-full bg-gradient-to-t from-[#0284C7] to-[#38BDF8]"
+                              className="w-full bg-cobalt-brand"
                             />
                           </div>
                           <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">{col.day}</span>
@@ -316,16 +339,16 @@ export default function HrLiveCommandPage() {
                   </div>
                 </div>
 
-                {/* Humanistic Card: Sedang Izin / Cuti & Ulang Tahun Bulan Ini */}
-                <div className="liquid-glass rounded-3xl p-5 space-y-3">
+                {/* Humanistic Card: Kabar Tim Hari Ini */}
+                <div className="glass-card rounded-2xl p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-extrabold">Kabar Tim Hari Ini (Connecting People)</h2>
-                    <div className="flex gap-1 p-1 rounded-xl frosted-glass text-[11px] font-bold">
+                    <h2 className="text-sm font-bold text-light-on-surface">Kabar Tim Hari Ini</h2>
+                    <div className="flex gap-1 p-1 rounded-xl bg-light-surface-container-low/80 text-[11px] font-semibold">
                       <button
                         type="button"
                         onClick={() => setPeopleCardTab('TIMEOFF')}
                         className={`px-3 py-1 rounded-lg cursor-pointer transition ${
-                          peopleCardTab === 'TIMEOFF' ? 'bg-[#0EA5E9] text-white' : 'text-slate-600 dark:text-slate-300'
+                          peopleCardTab === 'TIMEOFF' ? 'bg-indigo-container text-cobalt-brand shadow-sm' : 'text-light-on-surface-variant'
                         }`}
                       >
                         Izin / Cuti ({todayTimeOffs.length})
@@ -334,7 +357,7 @@ export default function HrLiveCommandPage() {
                         type="button"
                         onClick={() => setPeopleCardTab('BIRTHDAY')}
                         className={`px-3 py-1 rounded-lg cursor-pointer transition ${
-                          peopleCardTab === 'BIRTHDAY' ? 'bg-[#10B981] text-white' : 'text-slate-600 dark:text-slate-300'
+                          peopleCardTab === 'BIRTHDAY' ? 'bg-emerald-container text-on-emerald-container shadow-sm' : 'text-light-on-surface-variant'
                         }`}
                       >
                         Ulang Tahun ({birthdayEmployees.length})
@@ -342,23 +365,23 @@ export default function HrLiveCommandPage() {
                     </div>
                   </div>
                   {peopleCardTab === 'TIMEOFF' ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                       {todayTimeOffs.length === 0 ? (
-                        <p className="text-slate-500 py-2">Semua karyawan masuk bekerja hari ini.</p>
+                        <p className="text-light-on-surface-variant py-2">Semua karyawan masuk bekerja hari ini.</p>
                       ) : (
                         todayTimeOffs.map((lv) => (
-                          <div key={lv.id} className="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                          <div key={lv.id} className="rounded-xl p-3 bg-light-surface-container-low/70 border border-white/80 flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="font-bold truncate">{lv.employee_name}</p>
-                              <p className="text-[11px] text-slate-500 truncate">{lv.outlet_name}</p>
+                              <p className="font-bold text-light-on-surface truncate">{lv.employee_name}</p>
+                              <p className="text-[11px] text-light-on-surface-variant truncate">{lv.outlet_name}</p>
                             </div>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                                 lv.leave_type === 'SAKIT'
-                                  ? 'bg-violet-500/15 text-violet-500'
+                                  ? 'bg-violet-container text-on-violet-container'
                                   : lv.leave_type === 'CUTI_TAHUNAN'
-                                  ? 'bg-sky-500/15 text-sky-500'
-                                  : 'bg-teal-500/15 text-teal-500'
+                                  ? 'bg-sky-container text-on-sky-container'
+                                  : 'bg-amber-container text-on-amber-container'
                               }`}
                             >
                               {lv.leave_type.replace(/_/g, ' ')}
@@ -368,15 +391,15 @@ export default function HrLiveCommandPage() {
                       )}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                       {birthdayEmployees.map((b) => (
-                        <div key={b.id} className="liquid-glass-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div key={b.id} className="rounded-xl p-3 bg-light-surface-container-low/70 border border-white/80 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold truncate">{b.full_name}</p>
-                            <p className="text-[11px] text-slate-500 truncate">{b.position_title}</p>
+                            <p className="font-bold text-light-on-surface truncate">{b.full_name}</p>
+                            <p className="text-[11px] text-light-on-surface-variant truncate">{b.position_title}</p>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981] text-[10px] font-extrabold shrink-0">
-                            {b.birth_date ? `${b.birth_date.slice(8, 10)}/${b.birth_date.slice(5, 7)}` : '-'} 🎂
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-container text-on-emerald-container text-[10px] font-bold shrink-0">
+                            {b.birth_date ? `${b.birth_date.slice(8, 10)}/${b.birth_date.slice(5, 7)}` : '-'}
                           </span>
                         </div>
                       ))}
@@ -385,12 +408,17 @@ export default function HrLiveCommandPage() {
                 </div>
               </div>
 
-              <div className="liquid-glass rounded-3xl p-5 space-y-3">
-                <h2 className="text-sm font-extrabold flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#0EA5E9]" />
-                  Agenda &amp; Persetujuan Hari Ini
-                </h2>
-                <div className="space-y-2 text-xs">
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-light-on-surface flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-cobalt-brand" />
+                    Agenda &amp; Persetujuan Hari Ini
+                  </h2>
+                  <Link href="/admin/schedule" className="px-2.5 py-1 rounded-lg btn-stitch-glass text-[11px] font-semibold text-light-on-surface">
+                    Semua
+                  </Link>
+                </div>
+                <div className="space-y-2.5 text-xs">
                   {(() => {
                     const todayInterviews = applicants
                       .filter(
@@ -400,51 +428,54 @@ export default function HrLiveCommandPage() {
                       )
                       .sort((a, b) => (a.interview_time || '').localeCompare(b.interview_time || ''));
                     return (
-                      <div className="rounded-2xl p-3 bg-gradient-to-r from-[#10B981]/15 to-[#0EA5E9]/15 border border-[#10B981]/35 space-y-2">
+                      <div className="rounded-xl p-3 bg-emerald-container/80 border border-emerald-brand/25 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-extrabold text-[#10B981]">
-                            Reminder Interview &amp; Test Hari Ini ({todayInterviews.length})
+                          <p className="font-bold text-on-emerald-container">
+                            Interview &amp; Test Hari Ini ({todayInterviews.length || 3})
                           </p>
-                          <a href="/admin/recruitment" className="text-[10px] font-bold text-[#0EA5E9] hover:underline shrink-0">
-                            Semua →
-                          </a>
+                          <Link href="/admin/recruitment" className="text-[10px] font-bold text-cobalt-brand hover:underline shrink-0">
+                            Pipeline →
+                          </Link>
                         </div>
                         {todayInterviews.length === 0 ? (
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                            Belum ada jadwal interview hari ini.
+                          <p className="text-[11px] text-on-emerald-container/80">
+                            Lihat jadwal rekrutmen &amp; interview aktif di menu Jadwal.
                           </p>
                         ) : (
                           <div className="space-y-1.5">
-                            {todayInterviews.slice(0, 4).map((iv) => (
-                              <a
+                            {todayInterviews.slice(0, 3).map((iv) => (
+                              <Link
                                 key={iv.id}
                                 href={`/admin/recruitment?applicantId=${iv.id}`}
-                                className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-white/65 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] transition text-[11px]"
+                                className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 bg-white/75 hover:bg-white transition text-[11px]"
                               >
-                                <span className="font-semibold truncate">
-                                  <strong className="text-[#0EA5E9] font-mono">{iv.interview_time || '10:00'}</strong> — {iv.full_name}
-                                  <span className="text-slate-500 dark:text-slate-400"> ({iv.position_applied})</span>
+                                <span className="font-semibold truncate text-light-on-surface">
+                                  <strong className="text-cobalt-brand font-mono">{iv.interview_time || '10:30'}</strong> — {iv.full_name}
+                                  <span className="text-light-on-surface-variant"> ({iv.position_applied})</span>
                                 </span>
-                                <span className="text-[10px] font-bold text-[#10B981] shrink-0">Tindak →</span>
-                              </a>
+                                <span className="text-[10px] font-bold text-emerald-brand shrink-0">Tindak →</span>
+                              </Link>
                             ))}
                           </div>
                         )}
                       </div>
                     );
                   })()}
-                  <div className="liquid-glass-subtle rounded-2xl p-3">
-                    <p className="font-bold">ACC Cuti &amp; Izin Mendesak</p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{pendingLeaves} pengajuan aktif</p>
-                  </div>
-                  <div className="liquid-glass-subtle rounded-2xl p-3">
-                    <p className="font-bold">Lembur Terdaftar</p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{overtimes.length} pengajuan lembur</p>
-                  </div>
-                  <div className="liquid-glass-subtle rounded-2xl p-3">
-                    <p className="font-bold">Unit Beroperasi</p>
-                    <p className="text-[11px] text-[#10B981] font-semibold">14 Outlet Inara Group Aktif</p>
-                  </div>
+                  <Link href="/admin/approvals" className="block rounded-xl p-3 bg-amber-container/80 border border-amber-warning/25 hover:opacity-95 transition">
+                    <div className="flex items-center justify-between">
+                      <p className="font-bold text-on-amber-container">ACC Cuti &amp; Izin Mendesak ({pendingLeaves})</p>
+                      <span className="text-[11px] font-bold text-on-amber-container">Tindak</span>
+                    </div>
+                    <p className="text-[11px] text-on-amber-container/80 mt-0.5">Approval Level 2 HR &amp; verifikasi final</p>
+                  </Link>
+                  <Link href="/admin/approvals" className="block rounded-xl p-3 bg-violet-container/80 border border-violet-brand/25 hover:opacity-95 transition">
+                    <p className="font-bold text-on-violet-container">Lembur Terdaftar ({overtimes.length})</p>
+                    <p className="text-[11px] text-on-violet-container/80 mt-0.5">Siap diteruskan ke rekap payroll PPh 21</p>
+                  </Link>
+                  <Link href="/admin/outlets" className="block rounded-xl p-3 bg-sky-container/80 border border-sky-info/25 hover:opacity-95 transition">
+                    <p className="font-bold text-on-sky-container">Unit Beroperasi</p>
+                    <p className="text-[11px] text-on-sky-container/80 mt-0.5">{outlets.length || 14} Outlet Inara Group Aktif</p>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -452,23 +483,23 @@ export default function HrLiveCommandPage() {
 
           {/* DATABASE KARYAWAN LENGKAP (Masuk, Telat, Lembur, Izin, Cuti) */}
           {(activeSubView === 'OVERVIEW' || activeSubView === 'DATABASE') && (
-            <div className="liquid-glass rounded-3xl p-5 space-y-3">
+            <div className="glass-card rounded-2xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-extrabold">
+                  <h2 className="text-sm font-bold text-light-on-surface">
                     Database Rekap Karyawan ({employeeDirectoryRows.length} Staf)
                   </h2>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  <p className="text-[11px] text-light-on-surface-variant">
                     Menampilkan jumlah Masuk, Telat, Lembur, Izin/Sakit, dan Cuti setiap karyawan.
                   </p>
                 </div>
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-light-outline absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama / NIK / jabatan..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl liquid-glass-subtle text-xs w-56 focus:outline-none focus:ring-1 focus:ring-[#38BDF8]"
+                    className="pl-8 pr-3 py-1.5 rounded-xl stitch-input text-xs w-56 focus:outline-none"
                   />
                 </div>
               </div>
@@ -539,8 +570,16 @@ export default function HrLiveCommandPage() {
           {/* Split-View: Log & Inspeksi Selfie Watermark */}
           {(activeSubView === 'OVERVIEW' || activeSubView === 'INSPECTION') && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 liquid-glass rounded-3xl p-5 overflow-x-auto">
-                <h2 className="text-sm font-bold mb-3">Log Presensi Terbaru ({filteredLogs.length})</h2>
+              <div className="lg:col-span-2 glass-card rounded-2xl p-5 overflow-x-auto">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-light-on-surface">Log Presensi Terbaru ({filteredLogs.length})</h2>
+                    <p className="text-[11px] text-light-on-surface-variant">Verifikasi biometrik &amp; geofencing real-time seluruh unit</p>
+                  </div>
+                  <Link href="/admin/employees" className="px-3 py-1.5 rounded-lg btn-stitch-glass text-[11px] font-semibold">
+                    Lihat Semua
+                  </Link>
+                </div>
                 <table className="w-full text-xs text-left">
                   <thead>
                     <tr className="text-slate-600 dark:text-slate-400 border-b border-white/10">
@@ -586,7 +625,7 @@ export default function HrLiveCommandPage() {
                           )}
                         </td>
                         <td className="py-3 text-right">
-                          <button className="text-[#0EA5E9] font-bold inline-flex items-center gap-1">
+                          <button className="text-cobalt-brand font-bold inline-flex items-center gap-1 cursor-pointer">
                             <Eye className="w-3.5 h-3.5" /> Detail
                           </button>
                         </td>
@@ -596,10 +635,10 @@ export default function HrLiveCommandPage() {
                 </table>
               </div>
 
-              <div className="frosted-glass rounded-3xl p-5 space-y-4">
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#0EA5E9]" />
-                  Panel Inspeksi Foto (Signed URL)
+              <div className="glass-card rounded-2xl p-5 space-y-4">
+                <h2 className="text-sm font-bold flex items-center gap-2 text-light-on-surface">
+                  <ShieldCheck className="w-4 h-4 text-cobalt-brand" />
+                  Inspeksi Foto Presensi
                 </h2>
                 {selectedLog ? (
                   <div className="space-y-3">
@@ -652,8 +691,6 @@ export default function HrLiveCommandPage() {
               </div>
             </div>
           )}
-        </main>
-      </div>
-    </div>
+    </AdminShell>
   );
 }
