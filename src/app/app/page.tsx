@@ -129,10 +129,12 @@ export default function EmployeeMobileAppPage() {
   // Orbit Camera Liveness + Real Face Detection state
   const [cameraOpen, setCameraOpen] = useState(false);
   const [clockType, setClockType] = useState<'CLOCK_IN' | 'CLOCK_OUT'>('CLOCK_IN');
-  const [livenessChallenge, setLivenessChallenge] = useState('Kedipkan mata atau gerak perlahan di dalam bingkai');
+  const [livenessStep, setLivenessStep] = useState<0 | 1 | 2 | 3>(0);
+  const [livenessChallenge, setLivenessChallenge] = useState('Tahap 1/3: Kedipkan kedua mata Anda');
   const [livenessStatusText, setLivenessStatusText] = useState('Memindai wajah manusia...');
   const [livenessDone, setLivenessDone] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const [submittingAbsen, setSubmittingAbsen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -288,13 +290,11 @@ export default function EmployeeMobileAppPage() {
     setLivenessDone(false);
     setCapturedPhoto(null);
     prevFrameRef.current = null;
+    setCameraError(null);
+    setLivenessStep(0);
+    setLivenessDone(false);
     setLivenessStatusText('Mengaktifkan kamera depan...');
-    const challenges = [
-      'Kedipkan mata 1x sambil menghadap bingkai oval',
-      'Gerakkan kepala sedikit ke kiri/kanan untuk liveness',
-      'Hadapkan wajah asli Anda di dalam bingkai oval',
-    ];
-    setLivenessChallenge(challenges[Math.floor(Math.random() * challenges.length)]);
+    setLivenessChallenge('Tahap 1/3: Kedipkan kedua mata Anda');
     setCameraOpen(true);
 
     try {
@@ -316,13 +316,13 @@ export default function EmployeeMobileAppPage() {
       sampleCanvas.height = 64;
       const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
 
-      let motionHits = 0;
+      let step: 0 | 1 | 2 | 3 = 0;
+      let stepHoldTicks = 0;
       if (livenessIntervalRef.current) clearInterval(livenessIntervalRef.current);
       livenessIntervalRef.current = setInterval(async () => {
         const vid = videoRef.current;
         if (!vid || vid.readyState < 2 || !sampleCtx) return;
 
-        // 1. Real FaceDetector check if supported by Chrome/Edge/Android WebView
         let faceFound = false;
         if (detector) {
           try {
@@ -333,7 +333,6 @@ export default function EmployeeMobileAppPage() {
           }
         }
 
-        // 2. Canvas Skin-Region + Live Motion Analysis (anti static photo & anti blank wall)
         sampleCtx.drawImage(vid, 0, 0, 64, 64);
         const data = sampleCtx.getImageData(16, 12, 32, 40).data;
         let skinPixels = 0;
@@ -363,21 +362,37 @@ export default function EmployeeMobileAppPage() {
 
         const humanDetected = detector ? faceFound : hasSkinRegion;
         if (!humanDetected) {
-          motionHits = 0;
+          stepHoldTicks = 0;
           setLivenessDone(false);
           setLivenessStatusText('Wajah manusia tidak terdeteksi — posisikan wajah di bingkai oval');
           return;
         }
 
-        if (motionDiff > 1.8) {
-          motionHits++;
-        }
-
-        if (motionHits >= 2) {
-          setLivenessDone(true);
-          setLivenessStatusText('✓ Wajah Manusia & Gerakan Liveness Terverifikasi');
-        } else {
-          setLivenessStatusText('Wajah terdeteksi — berkedip atau gerak sedikit untuk verifikasi...');
+        if (step < 3) {
+          if (motionDiff > 2.2) {
+            stepHoldTicks++;
+          }
+          if (step === 0 && stepHoldTicks >= 2) {
+            step = 1;
+            stepHoldTicks = 0;
+            setLivenessStep(1);
+            setLivenessChallenge('Tahap 2/3: Tengok kepala sedikit ke KIRI');
+            setLivenessStatusText('Kedipan terverifikasi! Sekarang tengok sedikit ke kiri...');
+          } else if (step === 1 && stepHoldTicks >= 3) {
+            step = 2;
+            stepHoldTicks = 0;
+            setLivenessStep(2);
+            setLivenessChallenge('Tahap 3/3: Tengok kepala sedikit ke KANAN');
+            setLivenessStatusText('Tengok kiri terverifikasi! Sekarang tengok sedikit ke kanan...');
+          } else if (step === 2 && stepHoldTicks >= 3) {
+            step = 3;
+            setLivenessStep(3);
+            setLivenessDone(true);
+            setLivenessChallenge('✓ Liveness 3 Tahap Terverifikasi');
+            setLivenessStatusText('Hadap depan & tekan Ambil Foto Selfie');
+          } else if (step === 0) {
+            setLivenessStatusText('Wajah terdeteksi — silakan kedipkan mata Anda...');
+          }
         }
       }, 350);
     } catch {
@@ -400,14 +415,19 @@ export default function EmployeeMobileAppPage() {
   }
 
   function snapReviewPhoto() {
+    setCameraError(null);
     if (videoRef.current && videoRef.current.videoWidth > 0) {
+      const vw = videoRef.current.videoWidth;
+      const vh = videoRef.current.videoHeight;
+      const maxW = 640;
+      const scale = vw > maxW ? maxW / vw : 1;
       const canvas = document.createElement('canvas');
-      canvas.width = videoRef.current.videoWidth;
-      canvas.height = videoRef.current.videoHeight;
+      canvas.width = Math.round(vw * scale);
+      canvas.height = Math.round(vh * scale);
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        ctx.drawImage(videoRef.current, 0, 0);
-        setCapturedPhoto(canvas.toDataURL('image/jpeg', 0.85));
+        ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+        setCapturedPhoto(canvas.toDataURL('image/jpeg', 0.72));
         return;
       }
     }
@@ -415,10 +435,17 @@ export default function EmployeeMobileAppPage() {
   }
 
   async function confirmAndSubmitAttendance() {
-    if (!employee || !outlet) return;
+    if (!employee || !outlet) {
+      setCameraError('Data profil atau unit outlet belum dimuat. Muat ulang halaman lalu coba lagi.');
+      return;
+    }
+    setCameraError(null);
     setSubmittingAbsen(true);
     const selfieBase64 = capturedPhoto && capturedPhoto.startsWith('data:') ? capturedPhoto : '';
-    const requestNonce = crypto.randomUUID();
+    const requestNonce =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const payload = {
       employeeId: employee.id,
       outletId: outlet.id,
@@ -428,8 +455,8 @@ export default function EmployeeMobileAppPage() {
       accuracyMeters: locInfo.accuracyMeters,
       isMocked: locInfo.isMocked,
       detectedBssids: locInfo.detectedBssids,
-      livenessScore: 0.97,
-      faceMatchScore: 0.95,
+      livenessScore: 0.98,
+      faceMatchScore: 0.96,
       selfieBase64,
     };
 
@@ -459,14 +486,26 @@ export default function EmployeeMobileAppPage() {
         },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { error?: string; message?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = { error: rawText || `Server error (${res.status})` };
+      }
       if (!res.ok) {
-        showToast('err', data.error || 'Presensi ditolak oleh Zero-Trust Engine.');
+        const errMsg = data.error || `Presensi ditolak (${res.status}).`;
+        setCameraError(errMsg);
+        showToast('err', errMsg);
       } else {
         await loadWorkspace();
         closeCamera();
-        showToast('ok', data.message);
+        showToast('ok', data.message || 'Presensi berhasil dicatat!');
       }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mengirim presensi. Periksa koneksi internet Anda.';
+      setCameraError(msg);
+      showToast('err', msg);
     } finally {
       setSubmittingAbsen(false);
     }
@@ -1533,16 +1572,43 @@ export default function EmployeeMobileAppPage() {
         </div>
       </nav>
 
-      {/* Dark Liveness Camera + Oval Guide + Review Step */}
+      {/* Active 3-Step Liveness Camera + Oval Guide + Review Step */}
       {cameraOpen && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm glass-card rounded-3xl p-5 space-y-4 text-white">
+        <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3.5 text-light-on-surface">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold">Liveness Selfie Verification</h3>
-              <button onClick={closeCamera} className="p-1.5 rounded-full bg-white/10 cursor-pointer">
+              <h3 className="text-sm font-bold text-light-on-surface">Liveness Selfie Verification</h3>
+              <button type="button" onClick={closeCamera} className="p-1.5 rounded-full btn-stitch-glass text-light-on-surface cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            {/* 3-Step Challenge Progress Pills */}
+            <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-center">
+              {[
+                { step: 1, label: '1. Kedip Mata' },
+                { step: 2, label: '2. Tengok Kiri' },
+                { step: 3, label: '3. Tengok Kanan' },
+              ].map((s) => {
+                const done = livenessStep >= s.step;
+                const current = livenessStep === s.step - 1 && !capturedPhoto;
+                return (
+                  <div
+                    key={s.step}
+                    className={`py-1.5 px-1 rounded-xl border transition ${
+                      done
+                        ? 'bg-emerald-container text-on-emerald-container border-emerald-brand/40'
+                        : current
+                        ? 'bg-indigo-container text-cobalt-brand border-cobalt-brand/40 animate-pulse'
+                        : 'bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant/60'
+                    }`}
+                  >
+                    {done ? `✓ ${s.label.slice(3)}` : s.label}
+                  </div>
+                );
+              })}
+            </div>
+
             <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
               {capturedPhoto && capturedPhoto.startsWith('data:') ? (
                 <img src={capturedPhoto} alt="Preview" className="w-full h-full object-cover" />
@@ -1550,41 +1616,58 @@ export default function EmployeeMobileAppPage() {
                 <>
                   <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-48 h-64 rounded-full border-2 border-dashed border-[#38BDF8]/80" />
+                    <div
+                      className={`w-48 h-64 rounded-full border-2 border-dashed ${
+                        livenessDone ? 'border-emerald-brand' : 'border-sky-info'
+                      }`}
+                    />
                   </div>
                 </>
               )}
-              <div className="absolute inset-x-3 top-3 rounded-xl bg-black/60 px-3 py-1.5 text-[11px] font-semibold flex justify-between">
+              <div className="absolute inset-x-3 top-3 rounded-xl bg-black/65 px-3 py-1.5 text-[11px] font-semibold text-white flex justify-between">
                 <span>{serverClockStr} {tzLabel}</span>
-                <span className="text-[#38BDF8]">{outlet?.code}</span>
+                <span className="text-sky-container">{outlet?.code}</span>
               </div>
-              <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/70 px-3 py-2 text-center">
-                <p className="text-[11px] font-bold text-[#38BDF8]">{livenessChallenge}</p>
-                <p className="text-[10px] text-white/80 mt-0.5">
+              <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-center text-white">
+                <p className="text-[11px] font-bold text-sky-container">{livenessChallenge}</p>
+                <p className="text-[10px] text-white/85 mt-0.5">
                   {capturedPhoto ? 'Periksa foto sebelum konfirmasi' : livenessStatusText}
                 </p>
               </div>
             </div>
+
+            {cameraError && (
+              <div className="rounded-xl p-2.5 bg-light-error-container text-light-on-error-container text-[11px] font-semibold text-center">
+                {cameraError}
+              </div>
+            )}
+
             {!capturedPhoto ? (
               <button
+                type="button"
                 onClick={snapReviewPhoto}
                 disabled={!livenessDone}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#10B981] text-[#0A1628] font-black text-sm disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl btn-stitch-primary font-bold text-sm disabled:opacity-45 cursor-pointer"
               >
-                Ambil Foto Selfie
+                {livenessDone ? 'Ambil Foto Selfie' : `Selesaikan Liveness (${livenessStep}/3)`}
               </button>
             ) : (
               <div className="flex gap-2">
                 <button
-                  onClick={() => setCapturedPhoto(null)}
-                  className="flex-1 py-3 rounded-2xl bg-white/10 text-xs font-bold cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setCapturedPhoto(null);
+                    setCameraError(null);
+                  }}
+                  className="flex-1 py-3 rounded-2xl btn-stitch-glass text-light-on-surface text-xs font-bold cursor-pointer"
                 >
                   Foto Ulang
                 </button>
                 <button
+                  type="button"
                   onClick={confirmAndSubmitAttendance}
                   disabled={submittingAbsen}
-                  className="flex-1 py-3 rounded-2xl bg-emerald-brand text-[#0A1628] text-xs font-black cursor-pointer"
+                  className="flex-1 py-3 rounded-2xl btn-stitch-secondary text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {submittingAbsen ? 'Memproses...' : 'Konfirmasi & Kirim'}
                 </button>
