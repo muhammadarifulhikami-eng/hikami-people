@@ -775,13 +775,6 @@ export default function EmployeeMobileAppPage() {
             <Bell className="w-4 h-4 text-light-on-surface" strokeWidth={1.75} />
             <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-light-error" />
           </button>
-          <button onClick={toggleTheme} className="p-2.5 rounded-full btn-stitch-glass cursor-pointer" title="Mode Terang/Gelap">
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-cobalt-brand" strokeWidth={1.75} />
-            ) : (
-              <Moon className="w-4 h-4 text-light-on-surface" strokeWidth={1.75} />
-            )}
-          </button>
         </div>
       </header>
 
