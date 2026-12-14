@@ -910,22 +910,22 @@ export default function EmployeeMobileAppPage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="space-y-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-light-on-surface-variant">
                     {heroState === 'CHECKED_IN' ? 'Jam Kerja Hari Ini' : `Lokasi • ${outlet?.code} (±${locInfo.distanceMeters}m)`}
                   </p>
-                  <div className="flex items-center gap-2.5 mt-0.5">
-                    <p className="text-3xl font-black tracking-tight font-mono">
+                  <div className="flex items-center justify-between gap-2 mt-1 flex-wrap">
+                    <p className="text-3xl font-black tracking-tight font-mono text-light-on-surface">
                       {heroState === 'CHECKED_IN' ? formatDurationHMS(elapsedMs) : serverClockStr}
                     </p>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full liquid-glass-subtle text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-subtle text-[11px] font-bold text-light-on-surface shrink-0">
                       {weather.kind === 'RAIN' ? (
                         <CloudRain className="w-3.5 h-3.5 text-cobalt-brand" />
                       ) : weather.kind === 'CLOUD' ? (
-                        <Cloud className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        <Cloud className="w-3.5 h-3.5 text-sky-info" />
                       ) : (
-                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                        <Sun className="w-3.5 h-3.5 text-amber-warning" />
                       )}
                       {weather.temp}°C • {weather.label}
                     </span>
@@ -933,10 +933,10 @@ export default function EmployeeMobileAppPage() {
                 </div>
                 <button
                   onClick={() => openLivenessCamera(todayClockIn && !todayClockOut ? 'CLOCK_OUT' : 'CLOCK_IN')}
-                  className="px-4 py-2.5 rounded-xl btn-stitch-primary font-bold text-xs active:scale-[0.98] transition flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="w-full py-3 px-4 rounded-2xl btn-stitch-primary font-bold text-xs active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5" strokeWidth={2} />
-                  {todayClockIn && !todayClockOut ? 'Check out' : 'Check in'}
+                  <Camera className="w-4 h-4" strokeWidth={2} />
+                  {todayClockIn && !todayClockOut ? 'Check out (Selfie Liveness)' : 'Check in (Selfie Liveness)'}
                 </button>
               </div>
 
@@ -1358,43 +1358,45 @@ export default function EmployeeMobileAppPage() {
 
           return (
           <div className="space-y-4">
-            {/* Synergy HR Profile Gradient Header Banner + 2 Stat Cards (Putih • Biru Muda • Hijau) */}
-            <div className="rounded-[30px] overflow-hidden shadow-lg border border-white/80 dark:border-white/15 bg-white/75 dark:bg-[#0A1628]/80 backdrop-blur-xl">
-              <div className="bg-gradient-to-br from-cobalt-brand to-light-primary px-5 pt-6 pb-8 text-center text-white space-y-2">
+            {/* Pure iOS 27 Glassmorphism Profile Name Tag + Balanced Stat Cards */}
+            <div className="glass-card rounded-3xl p-5 space-y-4">
+              <div className="text-center space-y-2.5">
                 <div className="flex justify-center">
                   {employee?.avatar_url ? (
                     <img
                       src={employee.avatar_url}
                       alt={employee.full_name}
-                      className="w-20 h-20 rounded-full object-cover border-4 border-white/80 shadow-md"
+                      className="w-20 h-20 rounded-full object-cover border-4 border-white/90 shadow-md"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-white/20 border-4 border-white/70 flex items-center justify-center">
-                      <User className="w-8 h-8 text-white" />
+                    <div className="w-20 h-20 rounded-full bg-indigo-container border-4 border-white/90 shadow-sm flex items-center justify-center">
+                      <User className="w-8 h-8 text-cobalt-brand" />
                     </div>
                   )}
                 </div>
                 <div>
-                  <h2 className="text-lg font-extrabold leading-tight">{employee?.full_name}</h2>
-                  <p className="text-xs opacity-90">
+                  <h2 className="text-lg font-extrabold text-light-on-surface leading-tight">{employee?.full_name}</h2>
+                  <p className="text-xs text-light-on-surface-variant mt-0.5">
                     {employee?.position_title} • {outlet?.name}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#A7F3D0]" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-container text-on-emerald-container text-[10px] font-bold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-brand" />
                   {employee?.contract_type || 'PKWTT'} • {employee?.employee_code}
                 </span>
               </div>
 
-              {/* 2-Column Stat Cards */}
-              <div className="grid grid-cols-2 gap-2.5 p-3.5 -mt-4">
-                <div className="liquid-glass rounded-2xl p-3 text-center">
-                  <p className="text-lg font-black text-cobalt-brand">{yrs > 0 ? `${yrs}.${mos} thn` : `${mos} bln`}</p>
-                  <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Masa Kerja</p>
+              {/* Balanced 2-Column Glass Stat Cards */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="liquid-glass-subtle rounded-2xl p-3.5 text-center flex flex-col items-center justify-center min-h-[68px]">
+                  <p className="text-lg font-black text-cobalt-brand tabular-nums leading-tight">
+                    {yrs > 0 ? `${yrs}.${mos} thn` : `${mos} bln`}
+                  </p>
+                  <p className="text-[11px] font-semibold text-light-on-surface-variant mt-0.5">Masa Kerja</p>
                 </div>
-                <div className="liquid-glass rounded-2xl p-3 text-center">
-                  <p className="text-lg font-black text-emerald-brand">{empRate}%</p>
-                  <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Kehadiran</p>
+                <div className="liquid-glass-subtle rounded-2xl p-3.5 text-center flex flex-col items-center justify-center min-h-[68px]">
+                  <p className="text-lg font-black text-emerald-brand tabular-nums leading-tight">{empRate}%</p>
+                  <p className="text-[11px] font-semibold text-light-on-surface-variant mt-0.5">Kehadiran</p>
                 </div>
               </div>
             </div>
