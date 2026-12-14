@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
+import { EditableOrgChart } from '@/components/EditableOrgChart';
 import { exportPayrollExcel } from '@/lib/exportUtils';
 import { AttendanceLog, Employee, LeaveRequest, Outlet, OvertimeRequest } from '@/types/hikami';
 import { CheckCircle2, Download, Network, Plus, Search, Users, X, XCircle } from 'lucide-react';
@@ -340,37 +341,8 @@ export default function AdminEmployeesPage() {
         </div>
       )}
 
-      {/* Tab 2: Org Structure */}
-      {activeTab === 'ORG' && (
-        <div className="glass-card rounded-2xl p-5 space-y-5">
-          <div>
-            <h2 className="text-sm font-bold text-light-on-surface">Struktur Organisasi Inara Group</h2>
-            <p className="text-xs text-light-on-surface-variant">Owner → HR Admin → Outlet Manager → Kru per Unit Operasional</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <div className="px-5 py-3 rounded-xl bg-light-surface-container-low/80 border border-white text-center">
-              <p className="text-xs font-bold text-light-on-surface">Ariful Hikami</p>
-              <p className="text-[10px] font-bold uppercase text-amber-warning">Platform Owner</p>
-            </div>
-            <div className="px-5 py-3 rounded-xl bg-indigo-container border border-white text-center">
-              <p className="text-xs font-bold text-light-on-surface">Usna</p>
-              <p className="text-[10px] font-bold uppercase text-cobalt-brand">HR Admin</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {outlets.map((o) => {
-              const count = activeStaff.filter((e) => e.outlet_id === o.id).length;
-              return (
-                <div key={o.id} className="rounded-xl p-3.5 bg-light-surface-container-low/70 border border-white/80 space-y-1">
-                  <p className="font-mono text-[11px] font-bold text-cobalt-brand">{o.code}</p>
-                  <p className="text-xs font-bold text-light-on-surface">{o.name}</p>
-                  <p className="text-[11px] text-light-on-surface-variant">{count} Kru Aktif</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Tab 2: Editable Org Structure */}
+      {activeTab === 'ORG' && <EditableOrgChart employees={employees} outlets={outlets} />}
 
       {/* Tab 3: Leave Requests */}
       {activeTab === 'LEAVES' && (

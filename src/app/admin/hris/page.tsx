@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
+import { EditableOrgChart } from '@/components/EditableOrgChart';
 import { downloadForm1721A1Pdf, downloadPayslipPdf } from '@/lib/exportUtils';
 import { PayrollSlip } from '@/lib/payrollEngine';
 import {
@@ -416,69 +417,7 @@ export default function HrAdminHrisSuitePage() {
         )}
 
         {tab === 'CORE_HR' && (
-          <div className="liquid-glass rounded-3xl p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-extrabold">Struktur Organisasi Inara Group</h2>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                  Owner → HR → Outlet Manager → Kru per Unit (jalur approval &amp; handover).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCoreView(coreView === 'ORG' ? 'LIST' : 'ORG')}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-brand/15 text-emerald-brand text-[11px] font-extrabold cursor-pointer"
-              >
-                {coreView === 'ORG' ? 'Sembunyikan Bagan' : 'Tampilkan Bagan'}
-              </button>
-            </div>
-            {coreView === 'ORG' && (
-              <div className="overflow-x-auto pb-2">
-                <div className="min-w-[640px] space-y-4">
-                  <div className="flex justify-center gap-3">
-                    {employees
-                      .filter((e) => e.role === 'PLATFORM_OWNER' || e.role === 'HR_ADMIN')
-                      .map((e) => (
-                        <div
-                          key={e.id}
-                          className={`rounded-2xl px-4 py-2.5 text-center text-xs border ${
-                            e.role === 'PLATFORM_OWNER'
-                              ? 'bg-amber-500/15 border-amber-500/40'
-                              : 'bg-cobalt-brand/15 border-cobalt-brand/40'
-                          }`}
-                        >
-                          <p className="font-extrabold">{e.full_name}</p>
-                          <p className="text-[10px] text-slate-500">{e.role.replace(/_/g, ' ')}</p>
-                        </div>
-                      ))}
-                  </div>
-                  <div className="mx-auto h-4 w-px bg-slate-400/50" />
-                  <div className="grid grid-flow-col auto-cols-[210px] gap-3 justify-start">
-                    {outletList.map((o) => {
-                      const mgr = employees.find((e) => e.outlet_id === o.id && e.role === 'OUTLET_MANAGER');
-                      const crew = employees.filter((e) => e.outlet_id === o.id && e.role === 'EMPLOYEE');
-                      const isHo = o.code.endsWith('-HO');
-                      return (
-                        <div
-                          key={o.id}
-                          className={`rounded-2xl p-3 space-y-2 border text-xs ${
-                            isHo ? 'bg-violet-500/10 border-violet-500/30' : 'bg-emerald-brand/10 border-[#10B981]/30'
-                          }`}
-                        >
-                          <p className="font-extrabold truncate">{o.code}</p>
-                          <p className="text-[10px] text-slate-500 truncate">{o.name}</p>
-                          <p className="text-[11px]">
-                            Manager: <strong>{mgr ? mgr.full_name : '—'}</strong>
-                          </p>
-                          <p className="text-[11px] font-bold text-cobalt-brand">{crew.length} Kru</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          <EditableOrgChart employees={employees} outlets={outletList} showToggle />
         )}
 
         {tab === 'CORE_HR' && (
