@@ -24,9 +24,9 @@ export const metadata: Metadata = {
     title: 'Hikami People',
   },
   icons: {
-    icon: '/icon.png',
-    shortcut: '/icon.png',
-    apple: '/brand/hikami-people-icon.png',
+    icon: '/icon.png?v=2',
+    shortcut: '/icon.png?v=2',
+    apple: '/icon.png?v=2',
   },
 };
 
