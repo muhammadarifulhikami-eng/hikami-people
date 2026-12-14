@@ -13,6 +13,7 @@ import {
   removeOfflineAttendance,
 } from '@/lib/attendanceClientSecurity';
 import { downloadDispositionPdf, downloadEmploymentLetterPdf, downloadPayslipPdf } from '@/lib/exportUtils';
+import { PwaInstallPrompt } from '@/components/PwaInstallPrompt';
 import { computeEmployeePayroll } from '@/lib/payrollEngine';
 import { useTheme } from '@/components/ThemeProvider';
 import { GlassDatePicker } from '@/components/GlassDatePicker';
@@ -806,6 +807,7 @@ export default function EmployeeMobileAppPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <PwaInstallPrompt compact />
           <button
             onClick={() => setNotifOpen((v) => !v)}
             className="relative p-2.5 rounded-full btn-stitch-glass cursor-pointer"

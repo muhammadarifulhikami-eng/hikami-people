@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
     const activeBssids = outlet.wifi_bssids.filter((w) => w.is_active).map((w) => w.bssid_mac.toUpperCase());
     const matchedBssid = (detectedBssids as string[]).find((b) => activeBssids.includes(b.toUpperCase())) || null;
 
-    const gpsValid = distanceMeters <= outlet.allowed_radius_meters && accuracyMeters <= 35;
+    const gpsValid = distanceMeters <= outlet.allowed_radius_meters && accuracyMeters <= 150;
     const wifiValid = Boolean(matchedBssid);
 
     if (!gpsValid && !wifiValid && !isOfflineSync) {

@@ -5,12 +5,12 @@
   "start_url": "/app",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0A1628",
-  "theme_color": "#0A1628",
+  "background_color": "#eef3fb",
+  "theme_color": "#eef3fb",
   "icons": [
     {
-      "src": "/brand/hikami-people-icon.png",
-      "sizes": "192x192",
+      "src": "/icon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { PortalNavbar } from '@/components/PortalNavbar';
+import { PwaInstallPrompt } from '@/components/PwaInstallPrompt';
 import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react';
 
 function EmployeePortalArt() {
@@ -178,6 +179,10 @@ export default function HomePage() {
               Kemitraan Baru / Register
               <ArrowUpRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          <div className="flex justify-center pt-1">
+            <PwaInstallPrompt />
           </div>
 
           {/* Join Code Hint */}
